@@ -1,12 +1,19 @@
-import os,shutil,subprocess,zipfile,json,sys
+import hashlib,os,shutil,subprocess,zipfile,json,sys
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));W=R+'/build/win'
 def fetch():
-    for pkg,d in (('@ffmpeg-installer/win32-x64@4.1.0','ffmpeg-installer-win32-x64-4.1.0'),('@ffprobe-installer/win32-x64@5.1.0','ffprobe-installer-win32-x64-5.1.0'),('@napi-rs/canvas-win32-x64-msvc@0.1.100','napi-rs-canvas-win32-x64-msvc-0.1.100'),('node-win-x64@22.24.0','node-win-x64-22.24.0')):
+    for pkg,d in (('@napi-rs/canvas-win32-x64-msvc@0.1.100','napi-rs-canvas-win32-x64-msvc-0.1.100'),('node-win-x64@22.24.0','node-win-x64-22.24.0')):
         t=W+'/'+d
         if os.path.exists(t+'/package'):continue
         os.makedirs(t,exist_ok=True);subprocess.run(['npm','pack',pkg,'--silent'],cwd=t,check=True)
         subprocess.run(['tar','xzf',d+'.tgz'],cwd=t,check=True)
-fetch()
+FF='https://github.com/GyanD/codexffmpeg/releases/download/8.0/ffmpeg-8.0-essentials_build.zip'
+FFSHA='647e467caf82b9fa200a562769b5ff4d736aaf725804ed2c64ea9752106fa569'
+def fetch_ffmpeg():
+    z=W+'/ffmpeg-8.0.zip'
+    if not os.path.exists(z):subprocess.run(['curl','-fsSL','-o',z,FF],check=True)
+    assert hashlib.sha256(open(z,'rb').read()).hexdigest()==FFSHA,'ffmpeg paketi beklenenden farkli'
+    return zipfile.ZipFile(z)
+fetch();FZ=fetch_ffmpeg()
 S=R+'/build/stage';D=R+'/dist'
 shutil.rmtree(S,ignore_errors=True);shutil.rmtree(D,ignore_errors=True);os.makedirs(S);os.makedirs(D)
 ig=shutil.ignore_patterns('node_modules','test','previews','scripts','*.log','__pycache__')
@@ -16,8 +23,8 @@ c=b+'/media/node_modules/@napi-rs';os.makedirs(c)
 shutil.copytree(R+'/media/node_modules/@napi-rs/canvas',c+'/canvas')
 shutil.copytree(W+'/napi-rs-canvas-win32-x64-msvc-0.1.100/package',c+'/canvas-win32-x64-msvc')
 os.makedirs(b+'/server/bin')
-shutil.copy(W+'/ffmpeg-installer-win32-x64-4.1.0/package/ffmpeg.exe',b+'/server/bin');shutil.copy(W+'/ffprobe-installer-win32-x64-5.1.0/package/ffprobe.exe',b+'/server/bin')
-open(b+'/server/bin/LISANS.txt','w').write('ffmpeg 4.1 ve ffprobe 5.1: GPLv3 (https://www.gnu.org/licenses/gpl-3.0.html). Kaynak: https://ffmpeg.org/download.html - paketler: npm @ffmpeg-installer/win32-x64 4.1.0, @ffprobe-installer/win32-x64 5.1.0\n')
+for n in ('ffmpeg.exe','ffprobe.exe'):open(b+'/server/bin/'+n,'wb').write(FZ.read('ffmpeg-8.0-essentials_build/bin/'+n))
+open(b+'/server/bin/LISANS.txt','w').write('ffmpeg ve ffprobe 8.0 (gyan.dev essentials): GPLv3. Kaynak kod: https://github.com/FFmpeg/FFmpeg/tree/n8.0 - paket: '+FF+'\n')
 shutil.copy(W+'/node-win-x64-22.24.0/package/bin/node.exe',b);shutil.copy(R+'/build/claude-kaydi.mjs',b)
 p=S+'/panel';shutil.copytree(R+'/panel',p,ignore=ig)
 def z(out,src,prefix=''):

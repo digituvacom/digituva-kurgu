@@ -3,13 +3,14 @@ Unicode true
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !define NAME "Digituva Kurgu"
-!define VER "1.2.0"
+!define VER "1.2.1"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DigituvaKurgu"
 Name "${NAME}"
 OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\DigituvaKurgu"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
+SetCompressorDictSize 128
 BrandingText "Digituva Yazılım - digituva.com"
 VIProductVersion "${VER}.0"
 VIAddVersionKey "ProductName" "${NAME}"

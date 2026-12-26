@@ -5,7 +5,7 @@ User decisions: Claude itself matches colours between clips. Never stop midway t
 
 ## Layout
 server/ Node ESM (agent A) · panel/ UXP plugin, plain JS, no build step (agent B) · media/ titles, fonts, looks, overlays (agent C). Stay in your own dir.
-Runs on Windows: use path.join, spawn with args array (never shell strings), handle Turkish characters and spaces in paths. Work dir: <home>/DigituvaKurgu (not AppData: Claude Desktop's AppData writes are hidden from Premiere). Binaries: env FFMPEG_PATH / FFPROBE_PATH, else bundled server/bin/ffmpeg.exe|ffprobe.exe, else PATH. The bundled Windows ffmpeg is an OLD 4.1 build: only use filters/encoders that exist in 4.1 (prores_ks, silencedetect, blurdetect does NOT exist -> compute sharpness ourselves from raw grey frames).
+Runs on Windows: use path.join, spawn with args array (never shell strings), handle Turkish characters and spaces in paths. Work dir: <home>/DigituvaKurgu (not AppData: Claude Desktop's AppData writes are hidden from Premiere). Binaries: env FFMPEG_PATH / FFPROBE_PATH, else bundled server/bin/ffmpeg.exe|ffprobe.exe, else PATH. The bundled Windows ffmpeg is an 8.0 build).
 
 ## Bridge (server = WebSocket server, panel = client)
 ws://127.0.0.1:47827 bound to 127.0.0.1 only. First message from panel: {"type":"hello","token":TOKEN,"version":"1.0.0","host":"27.x"}; wrong/missing token -> close. TOKEN is made per computer by the server in <home>/DigituvaKurgu/baglanti-anahtari.txt; the panel reads that file. It never ships in a package.

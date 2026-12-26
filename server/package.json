@@ -1,6 +1,6 @@
 {
   "name": "digituva-kurgu-server",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Digituva Kurgu - Claude ile Premiere Pro düğün kurgusu için MCP sunucusu",
   "type": "module",
   "main": "src/index.mjs",

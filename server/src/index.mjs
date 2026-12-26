@@ -24,7 +24,7 @@ function shutdown() {
 process.stdin.on('end', shutdown); process.stdin.on('close', shutdown);
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown); process.on('exit', killAllChildren);
 
-const server = new McpServer({ name: 'digituva-kurgu', version: '1.2.0' }, { instructions: INSTRUCTIONS });
+const server = new McpServer({ name: 'digituva-kurgu', version: '1.2.1' }, { instructions: INSTRUCTIONS });
 registerTools(server, { bridge, jobs });
 await server.connect(new StdioServerTransport());
 if (!(await bridge.start())) log(bridge.detail);
