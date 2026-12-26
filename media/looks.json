@@ -1,0 +1,1022 @@
+[
+ {
+  "id": "temiz-dogal",
+  "name": "Temiz Doğal",
+  "category": "doğal",
+  "description": "Neredeyse dokunulmamış, dengeli ve berrak temel görünüm.",
+  "params": {
+   "exposure": 0,
+   "contrast": 8,
+   "highlights": -10,
+   "shadows": 8,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 100,
+   "vibrance": 10,
+   "fadedFilm": 0,
+   "sharpen": 8
+  }
+ },
+ {
+  "id": "ferah-isik",
+  "name": "Ferah Işık",
+  "category": "doğal",
+  "description": "Açık, havadar gündüz görünümü; gelinlik detayını korur.",
+  "params": {
+   "exposure": 0.18,
+   "contrast": 4,
+   "highlights": -22,
+   "shadows": 20,
+   "whites": 6,
+   "blacks": 0,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 100,
+   "vibrance": 12,
+   "fadedFilm": 0,
+   "sharpen": 6
+  }
+ },
+ {
+  "id": "canli-gun",
+  "name": "Canlı Gün",
+  "category": "doğal",
+  "description": "Bahçe ve kır düğünleri için dolgun ama ölçülü renkler.",
+  "params": {
+   "exposure": 0,
+   "contrast": 14,
+   "highlights": -12,
+   "shadows": 6,
+   "whites": 0,
+   "blacks": -6,
+   "temperature": 4,
+   "tint": 0,
+   "saturation": 100,
+   "vibrance": 26,
+   "fadedFilm": 0,
+   "sharpen": 10
+  }
+ },
+ {
+  "id": "ipek-ten",
+  "name": "İpek Ten",
+  "category": "doğal",
+  "description": "Ten tonunu öne çıkaran yumuşak sıcaklık, düşük kontrast.",
+  "params": {
+   "exposure": 0.1,
+   "contrast": -6,
+   "highlights": -16,
+   "shadows": 14,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 7,
+   "tint": 3,
+   "saturation": 100,
+   "vibrance": 6,
+   "fadedFilm": 0,
+   "sharpen": 0
+  }
+ },
+ {
+  "id": "romantik-pastel",
+  "name": "Romantik Pastel",
+  "category": "romantik",
+  "description": "Hafif pembe, soluk gölgeli, tül gibi yumuşak.",
+  "params": {
+   "exposure": 0.16,
+   "contrast": -12,
+   "highlights": -14,
+   "shadows": 22,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 4,
+   "tint": 7,
+   "saturation": 90,
+   "vibrance": 8,
+   "fadedFilm": 26,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.012,
+    0,
+    0.016
+   ],
+   "highlight": [
+    0.014,
+    0.002,
+    0.002
+   ]
+  }
+ },
+ {
+  "id": "gul-kurusu",
+  "name": "Gül Kurusu",
+  "category": "romantik",
+  "description": "Kuru gül tonları ve sakin yeşiller.",
+  "params": {
+   "exposure": 0,
+   "contrast": 4,
+   "highlights": -12,
+   "shadows": 10,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 6,
+   "tint": 8,
+   "saturation": 86,
+   "vibrance": 0,
+   "fadedFilm": 20,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.018,
+    -0.006,
+    0.006
+   ],
+   "highlight": [
+    0.012,
+    0.002,
+    -0.004
+   ]
+  }
+ },
+ {
+  "id": "seftali",
+  "name": "Şeftali Esintisi",
+  "category": "romantik",
+  "description": "Şeftali parlaklığı, sıcak ve tatlı.",
+  "params": {
+   "exposure": 0.12,
+   "contrast": -4,
+   "highlights": -10,
+   "shadows": 14,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 12,
+   "tint": 4,
+   "saturation": 100,
+   "vibrance": 10,
+   "fadedFilm": 14,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "highlight": [
+    0.016,
+    0.006,
+    -0.012
+   ]
+  }
+ },
+ {
+  "id": "lavanta",
+  "name": "Lavanta Düşü",
+  "category": "romantik",
+  "description": "Gölgelerde hafif mor, masalsı.",
+  "params": {
+   "exposure": 0.08,
+   "contrast": -6,
+   "highlights": -10,
+   "shadows": 16,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": -4,
+   "tint": 8,
+   "saturation": 94,
+   "vibrance": 0,
+   "fadedFilm": 20,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.012,
+    -0.008,
+    0.03
+   ]
+  }
+ },
+ {
+  "id": "inci",
+  "name": "İnci",
+  "category": "romantik",
+  "description": "Krem beyazlar ve düşük doygunluk; salon ve kilise çekimleri.",
+  "params": {
+   "exposure": 0.14,
+   "contrast": -8,
+   "highlights": -20,
+   "shadows": 16,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 5,
+   "tint": 0,
+   "saturation": 80,
+   "vibrance": 0,
+   "fadedFilm": 16,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "highlight": [
+    0.008,
+    0.004,
+    -0.008
+   ]
+  }
+ },
+ {
+  "id": "altin-saat",
+  "name": "Altın Saat",
+  "category": "sıcak",
+  "description": "Gün batımı altını; sıcak parlak alanlar.",
+  "params": {
+   "exposure": 0,
+   "contrast": 10,
+   "highlights": -14,
+   "shadows": 12,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 20,
+   "tint": 3,
+   "saturation": 100,
+   "vibrance": 14,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "highlight": [
+    0.022,
+    0.008,
+    -0.026
+   ]
+  }
+ },
+ {
+  "id": "bal-kopugu",
+  "name": "Bal Köpüğü",
+  "category": "sıcak",
+  "description": "Bal rengi yumuşak sıcaklık, soluk siyahlar.",
+  "params": {
+   "exposure": 0.08,
+   "contrast": 2,
+   "highlights": -12,
+   "shadows": 14,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 16,
+   "tint": 0,
+   "saturation": 94,
+   "vibrance": 0,
+   "fadedFilm": 18,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "highlight": [
+    0.014,
+    0.006,
+    -0.016
+   ]
+  }
+ },
+ {
+  "id": "gun-batimi",
+  "name": "Gün Batımı",
+  "category": "sıcak",
+  "description": "Turuncu ufuk, hafif mor gölge.",
+  "params": {
+   "exposure": 0,
+   "contrast": 14,
+   "highlights": -18,
+   "shadows": 10,
+   "whites": 0,
+   "blacks": -4,
+   "temperature": 18,
+   "tint": 6,
+   "saturation": 100,
+   "vibrance": 16,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.012,
+    -0.008,
+    0.02
+   ],
+   "highlight": [
+    0.024,
+    0.004,
+    -0.022
+   ]
+  }
+ },
+ {
+  "id": "mum-isigi",
+  "name": "Mum Işığı",
+  "category": "sıcak",
+  "description": "Salon ışığında sıcak ve samimi; sarı baskınlığı artırmaz.",
+  "params": {
+   "exposure": 0.1,
+   "contrast": 6,
+   "highlights": -20,
+   "shadows": 18,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 8,
+   "tint": 2,
+   "saturation": 94,
+   "vibrance": 0,
+   "fadedFilm": 8,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.014,
+    0.004,
+    -0.01
+   ]
+  }
+ },
+ {
+  "id": "bohem",
+  "name": "Bohem",
+  "category": "sıcak",
+  "description": "Toprak tonları, sönük yeşiller, mat bitiş.",
+  "params": {
+   "exposure": 0,
+   "contrast": 8,
+   "highlights": -16,
+   "shadows": 12,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 12,
+   "tint": 4,
+   "saturation": 82,
+   "vibrance": 0,
+   "fadedFilm": 26,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.016,
+    0.004,
+    -0.008
+   ],
+   "highlight": [
+    0.012,
+    0.004,
+    -0.014
+   ]
+  }
+ },
+ {
+  "id": "sinema-teal",
+  "name": "Sinema Turkuaz-Turuncu",
+  "category": "sinematik",
+  "description": "Turkuaz gölge, amber parlak alan; ten doğal kalır.",
+  "params": {
+   "exposure": 0,
+   "contrast": 16,
+   "highlights": -14,
+   "shadows": 4,
+   "whites": 0,
+   "blacks": -8,
+   "temperature": 4,
+   "tint": 0,
+   "saturation": 96,
+   "vibrance": 8,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.03,
+    0.01,
+    0.03
+   ],
+   "highlight": [
+    0.028,
+    0.008,
+    -0.03
+   ]
+  }
+ },
+ {
+  "id": "derin-sinema",
+  "name": "Derin Sinema",
+  "category": "sinematik",
+  "description": "Yoğun kontrast, kısık renk, büyük perde hissi.",
+  "params": {
+   "exposure": -0.06,
+   "contrast": 24,
+   "highlights": -20,
+   "shadows": 8,
+   "whites": 0,
+   "blacks": -12,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 86,
+   "vibrance": 0,
+   "fadedFilm": 0,
+   "sharpen": 6
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.014,
+    0.004,
+    0.016
+   ],
+   "highlight": [
+    0.012,
+    0.004,
+    -0.01
+   ]
+  }
+ },
+ {
+  "id": "mavi-saat",
+  "name": "Mavi Saat",
+  "category": "sinematik",
+  "description": "Alacakaranlık mavisi, sıcak ışıklar korunur.",
+  "params": {
+   "exposure": 0,
+   "contrast": 12,
+   "highlights": -10,
+   "shadows": 8,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": -22,
+   "tint": 4,
+   "saturation": 92,
+   "vibrance": 8,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.018,
+    -0.002,
+    0.03
+   ],
+   "highlight": [
+    0.02,
+    0.006,
+    -0.014
+   ]
+  }
+ },
+ {
+  "id": "zumrut",
+  "name": "Zümrüt Gölge",
+  "category": "sinematik",
+  "description": "Yeşile dönen koyular, orman ve tarihi mekânlar için.",
+  "params": {
+   "exposure": 0,
+   "contrast": 14,
+   "highlights": -12,
+   "shadows": 4,
+   "whites": 0,
+   "blacks": -4,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 88,
+   "vibrance": 6,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.018,
+    0.016,
+    0.002
+   ],
+   "highlight": [
+    0.014,
+    0.008,
+    -0.012
+   ]
+  }
+ },
+ {
+  "id": "dramatik",
+  "name": "Dramatik",
+  "category": "sinematik",
+  "description": "Güçlü ışık-gölge; damat hazırlığı ve dış çekim portreleri.",
+  "params": {
+   "exposure": -0.04,
+   "contrast": 30,
+   "highlights": -18,
+   "shadows": -6,
+   "whites": 0,
+   "blacks": -10,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 90,
+   "vibrance": 0,
+   "fadedFilm": 0,
+   "sharpen": 12
+  }
+ },
+ {
+  "id": "bakir",
+  "name": "Bakır",
+  "category": "sinematik",
+  "description": "Bakır parlak alanlar ve nötr siyahlar.",
+  "params": {
+   "exposure": 0,
+   "contrast": 18,
+   "highlights": -16,
+   "shadows": 6,
+   "whites": 0,
+   "blacks": -6,
+   "temperature": 8,
+   "tint": 0,
+   "saturation": 90,
+   "vibrance": 0,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.006,
+    0.002,
+    0.012
+   ],
+   "highlight": [
+    0.03,
+    0.006,
+    -0.026
+   ]
+  }
+ },
+ {
+  "id": "sicak-film",
+  "name": "Sıcak Film",
+  "category": "film",
+  "description": "Analog negatif sıcaklığı, yumuşak omuz ve kalkık siyah.",
+  "params": {
+   "exposure": 0,
+   "contrast": 8,
+   "highlights": -20,
+   "shadows": 10,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 9,
+   "tint": 0,
+   "saturation": 92,
+   "vibrance": 0,
+   "fadedFilm": 24,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.004,
+    0.008,
+    0.002
+   ],
+   "highlight": [
+    0.016,
+    0.006,
+    -0.014
+   ]
+  }
+ },
+ {
+  "id": "soluk-film",
+  "name": "Soluk Film",
+  "category": "film",
+  "description": "Mat siyahlar, sakin renkler, nostaljik.",
+  "params": {
+   "exposure": 0,
+   "contrast": -4,
+   "highlights": -14,
+   "shadows": 10,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 82,
+   "vibrance": 0,
+   "fadedFilm": 42,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.004,
+    0.006,
+    0.012
+   ]
+  }
+ },
+ {
+  "id": "eski-album",
+  "name": "Eski Albüm",
+  "category": "film",
+  "description": "Aile albümü hissi; sarımsı parlaklar, soluk mavi gölgeler.",
+  "params": {
+   "exposure": 0,
+   "contrast": -2,
+   "highlights": -18,
+   "shadows": 8,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 12,
+   "tint": -2,
+   "saturation": 76,
+   "vibrance": 0,
+   "fadedFilm": 38,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.004,
+    0.004,
+    0.02
+   ],
+   "highlight": [
+    0.018,
+    0.01,
+    -0.03
+   ]
+  }
+ },
+ {
+  "id": "super-sekiz",
+  "name": "Sekiz Milim",
+  "category": "film",
+  "description": "Ev filmi sıcaklığı ve kontrastı.",
+  "params": {
+   "exposure": 0,
+   "contrast": 18,
+   "highlights": -8,
+   "shadows": -4,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 15,
+   "tint": 5,
+   "saturation": 104,
+   "vibrance": 0,
+   "fadedFilm": 28,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.014,
+    0,
+    0.004
+   ],
+   "highlight": [
+    0.02,
+    0.008,
+    -0.02
+   ]
+  }
+ },
+ {
+  "id": "gumus-negatif",
+  "name": "Gümüş Negatif",
+  "category": "film",
+  "description": "Gümüşü bırakılmış baskı hissi: düşük renk, sert kontrast.",
+  "params": {
+   "exposure": 0,
+   "contrast": 26,
+   "highlights": -14,
+   "shadows": 4,
+   "whites": 0,
+   "blacks": -6,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 58,
+   "vibrance": 0,
+   "fadedFilm": 0,
+   "sharpen": 10
+  }
+ },
+ {
+  "id": "sb-klasik",
+  "name": "Klasik Siyah Beyaz",
+  "category": "siyah-beyaz",
+  "description": "Dengeli gri skala, temiz ten.",
+  "params": {
+   "exposure": 0,
+   "contrast": 12,
+   "highlights": -12,
+   "shadows": 8,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 0,
+   "vibrance": 0,
+   "fadedFilm": 0,
+   "sharpen": 8
+  },
+  "lutExtras": {
+   "bw": [
+    0.38,
+    0.5,
+    0.12
+   ]
+  }
+ },
+ {
+  "id": "sb-yumusak",
+  "name": "Yumuşak Siyah Beyaz",
+  "category": "siyah-beyaz",
+  "description": "Açık griler, kalkık siyahlar, romantik.",
+  "params": {
+   "exposure": 0.12,
+   "contrast": -8,
+   "highlights": -14,
+   "shadows": 18,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 0,
+   "vibrance": 0,
+   "fadedFilm": 28,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "bw": [
+    0.42,
+    0.47,
+    0.11
+   ]
+  }
+ },
+ {
+  "id": "sb-dramatik",
+  "name": "Dramatik Siyah Beyaz",
+  "category": "siyah-beyaz",
+  "description": "Derin siyah, güçlü parlaklık.",
+  "params": {
+   "exposure": 0,
+   "contrast": 34,
+   "highlights": -10,
+   "shadows": -6,
+   "whites": 6,
+   "blacks": -14,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 0,
+   "vibrance": 0,
+   "fadedFilm": 0,
+   "sharpen": 12
+  },
+  "lutExtras": {
+   "bw": [
+    0.34,
+    0.54,
+    0.12
+   ]
+  }
+ },
+ {
+  "id": "sb-sicak",
+  "name": "Sıcak Tonlu Siyah Beyaz",
+  "category": "siyah-beyaz",
+  "description": "Hafif sepya; albüm kapağı tadında. Sıcak ton yalnızca LUT ile gelir.",
+  "params": {
+   "exposure": 0,
+   "contrast": 10,
+   "highlights": -14,
+   "shadows": 10,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 0,
+   "vibrance": 0,
+   "fadedFilm": 14,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "bw": [
+    0.4,
+    0.48,
+    0.12
+   ],
+   "tint": [
+    1.06,
+    0.985,
+    0.89
+   ]
+  }
+ },
+ {
+  "id": "kis-masali",
+  "name": "Kış Masalı",
+  "category": "mevsim",
+  "description": "Serin beyazlar ve sakin renkler; ten soğumaz.",
+  "params": {
+   "exposure": 0.1,
+   "contrast": 6,
+   "highlights": -14,
+   "shadows": 14,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": -14,
+   "tint": 2,
+   "saturation": 86,
+   "vibrance": 6,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.012,
+    0,
+    0.018
+   ],
+   "highlight": [
+    0.004,
+    0.002,
+    0.004
+   ]
+  }
+ },
+ {
+  "id": "sonbahar",
+  "name": "Sonbahar",
+  "category": "mevsim",
+  "description": "Yaprak tonları, sıcak gölge.",
+  "params": {
+   "exposure": 0,
+   "contrast": 12,
+   "highlights": -14,
+   "shadows": 8,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 11,
+   "tint": 5,
+   "saturation": 94,
+   "vibrance": 10,
+   "fadedFilm": 10,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.014,
+    0.002,
+    -0.01
+   ],
+   "highlight": [
+    0.014,
+    0.004,
+    -0.016
+   ]
+  }
+ },
+ {
+  "id": "ilkbahar",
+  "name": "İlkbahar",
+  "category": "mevsim",
+  "description": "Taze yeşil, hafif pembe parlaklık.",
+  "params": {
+   "exposure": 0.14,
+   "contrast": 2,
+   "highlights": -16,
+   "shadows": 16,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 0,
+   "tint": 2,
+   "saturation": 100,
+   "vibrance": 20,
+   "fadedFilm": 8,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "highlight": [
+    0.01,
+    0.002,
+    0.004
+   ]
+  }
+ },
+ {
+  "id": "sahil",
+  "name": "Sahil",
+  "category": "mevsim",
+  "description": "Deniz mavisi gölge, kum rengi ışık.",
+  "params": {
+   "exposure": 0.08,
+   "contrast": 8,
+   "highlights": -20,
+   "shadows": 12,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 3,
+   "tint": 0,
+   "saturation": 100,
+   "vibrance": 18,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.018,
+    0.006,
+    0.02
+   ],
+   "highlight": [
+    0.012,
+    0.006,
+    -0.012
+   ]
+  }
+ },
+ {
+  "id": "gece-eglence",
+  "name": "Gece Eğlence",
+  "category": "gece",
+  "description": "Pist ışıkları canlı, siyahlar temiz.",
+  "params": {
+   "exposure": 0.12,
+   "contrast": 16,
+   "highlights": -26,
+   "shadows": 14,
+   "whites": 0,
+   "blacks": -8,
+   "temperature": 0,
+   "tint": 0,
+   "saturation": 100,
+   "vibrance": 20,
+   "fadedFilm": 0,
+   "sharpen": 4
+  },
+  "lutExtras": {
+   "shadow": [
+    0.004,
+    -0.006,
+    0.014
+   ]
+  }
+ },
+ {
+  "id": "kina-gecesi",
+  "name": "Kına Gecesi",
+  "category": "gece",
+  "description": "Bordo ve altın sıcaklığı, derin kırmızılar taşmaz.",
+  "params": {
+   "exposure": 0.06,
+   "contrast": 12,
+   "highlights": -22,
+   "shadows": 12,
+   "whites": 0,
+   "blacks": 0,
+   "temperature": 8,
+   "tint": 5,
+   "saturation": 98,
+   "vibrance": 8,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    0.018,
+    -0.006,
+    0.002
+   ],
+   "highlight": [
+    0.014,
+    0.006,
+    -0.018
+   ]
+  }
+ },
+ {
+  "id": "sehir-gecesi",
+  "name": "Şehir Gecesi",
+  "category": "gece",
+  "description": "Serin gölge, sıcak lamba; gece dış çekimleri.",
+  "params": {
+   "exposure": 0.14,
+   "contrast": 14,
+   "highlights": -24,
+   "shadows": 16,
+   "whites": 0,
+   "blacks": -6,
+   "temperature": -6,
+   "tint": 0,
+   "saturation": 100,
+   "vibrance": 10,
+   "fadedFilm": 0,
+   "sharpen": 0
+  },
+  "lutExtras": {
+   "shadow": [
+    -0.018,
+    0.002,
+    0.024
+   ],
+   "highlight": [
+    0.02,
+    0.006,
+    -0.016
+   ]
+  }
+ }
+]

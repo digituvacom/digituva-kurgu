@@ -1,0 +1,26 @@
+DİGİTUVA KURGU 1.0 (ilk deneme sürümü)
+
+KURULUM
+1. ZIP dosyasına sağ tıkla, "Tümünü ayıkla" de.
+2. Premiere Pro'da projeni kaydet ve Premiere'i kapat.
+3. KUR.bat dosyasına çift tıkla ve ekrandaki adımları izle.
+   Windows "bilgisayarınızı korudu" derse: Ek bilgi > Yine de çalıştır.
+4. Claude penceresinde "Yükle" / "Install" düğmesine bas.
+5. Premiere Pro'yu ve bir projeyi aç: Window > UXP Plugins > Digituva Kurgu
+
+İLK DENEME
+Önce boş bir proje ve 5-10 kısa klibin KOPYASIYLA dene. Claude'a yaz:
+"Digituva Kurgu bağlantısını kontrol et."
+Sonra:
+"D:\Deneme klasöründeki klipleri birleştir, 1 dakikalık düğün klibi yap.
+İsimler Ayşe & Mehmet, müzik D:\Deneme\muzik.mp3"
+
+BİLMEN GEREKENLER
+- Orijinal videolar değiştirilmez. Her kurgu yeni bir sequence olarak açılır.
+- Proje otomatik kaydedilmez, beğenince sen kaydet.
+- Paketin içinde müzik yoktur.
+- BRAW, R3D ve CRM dosyaları desteklenmez.
+- Sorun olursa panelde "Tanılama bilgisini kopyala"ya bas, Claude'a yapıştır.
+
+LİSANSLAR
+Fontlar OFL lisanslıdır (media/fonts/licenses). ffmpeg GPLv3'tür (server/bin/LISANS.txt).

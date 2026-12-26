@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Digituva Kurgu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-dark">
+  <div class="panel">
+    <div class="head">
+      <img class="mark" src="icons/plugin.png" width="20px" height="20px" alt="">
+      <div class="name">Digituva Kurgu</div>
+      <div class="state" id="state" role="status"><div class="lamp" id="lamp"></div><div id="stateText">Bağlanıyor</div></div>
+    </div>
+    <div class="hint" id="hint"></div>
+
+    <div class="job" id="job">
+      <div class="job-row">
+        <div class="job-text" id="jobText"></div>
+        <div class="job-pct" id="jobPct"></div>
+      </div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="job-foot">
+        <div class="job-name" id="jobName"></div>
+        <div class="button small" id="cancel" role="button" tabindex="0">İptal et</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="title-row">
+        <div class="title">Elle düzeltilecekler</div>
+        <div class="count" id="fixCount"></div>
+      </div>
+      <div class="strip" id="strip" aria-hidden="true">
+        <div class="strip-track"></div>
+        <div id="pins"></div>
+      </div>
+      <div class="strip-ends" id="stripEnds"><div>0:00</div><div id="stripEnd"></div></div>
+      <div class="note" id="fixNote"></div>
+      <div id="fixes"></div>
+    </div>
+
+    <div class="section">
+      <div class="title-row fold" id="recentToggle" role="button" tabindex="0">
+        <div class="title">Son işlemler</div><div class="fold-sign" id="recentSign"></div>
+      </div>
+      <div id="recentBody"><div id="recent"></div></div>
+    </div>
+
+    <div class="section">
+      <div class="title-row fold" id="helpToggle" role="button" tabindex="0">
+        <div class="title">Claude'a ne yazabilirim?</div><div class="fold-sign" id="helpSign"></div>
+      </div>
+      <div id="helpBody">
+        <div class="note">Cümleye tıklayın, kopyalanır; Claude'a yapıştırıp kendinize göre değiştirin.</div>
+        <div id="examples"></div>
+      </div>
+    </div>
+
+    <div class="section last">
+      <div class="button" id="diagnose" role="button" tabindex="0">Tanılama bilgisini kopyala</div>
+      <div class="note">Bir şey beklediğiniz gibi çalışmazsa bunu kopyalayıp Claude'a yapıştırın. Proje adı ve dosya yolları eklenmez.</div>
+    </div>
+  </div>
+  <script src="index.js"></script>
+</body>
+</html>

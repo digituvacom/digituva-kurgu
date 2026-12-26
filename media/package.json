@@ -1,0 +1,14 @@
+{
+  "name": "digituva-kurgu-media",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/media.test.mjs",
+    "luts": "node scripts/build-looks.mjs",
+    "previews": "node scripts/previews.mjs"
+  },
+  "dependencies": { "@napi-rs/canvas": "^0.1.80" }
+}

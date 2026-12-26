@@ -1,0 +1,10 @@
+import { execFileSync } from 'node:child_process';
+const run = (a) => execFileSync('ffmpeg', ['-loglevel', 'error', '-nostdin', '-n', ...a]);
+export const listLooks = () => [{ id: 'sicak', name: 'Sıcak', description: '', category: 'düğün', params: { temperature: 10, contrast: 8, saturation: 105, fadedFilm: 5 } }];
+export const listFonts = () => [{ id: 'f1', family: 'Deneme', category: 'serif', file: 'x' }];
+export const listTitleStyles = () => [{ id: 'zarif', name: 'Zarif', description: '', category: 'isim', defaultFont: 'f1', defaults: {} }];
+export const listOverlays = () => [{ id: 'isik', name: 'Işık' }];
+const movie = async ({ duration, width, height, fps, outPath }) => { run(['-f', 'lavfi', '-i', `color=black@0.0:s=${width}x${height}:r=${fps}:d=${duration},format=yuva444p10le`, '-c:v', 'prores_ks', '-profile:v', '4', outPath]); return { path: outPath, duration, width, height }; };
+export const renderTitle = async (a) => ({ ...(await movie(a)), hasAlpha: true });
+export const renderOverlay = async (a) => ({ ...(await movie(a)), blend: 'screen' });
+export const previewTitle = async ({ width, height }) => execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', `color=white:s=${width}x${height}`, '-frames:v', '1', '-f', 'image2pipe', '-c:v', 'png', 'pipe:1']);
