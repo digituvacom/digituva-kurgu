@@ -130,6 +130,12 @@ async function getProject() {
   return project || fail("NO_PROJECT", "Açık bir Premiere projesi yok. Önce bir proje açın.");
 }
 
+/** Media length and start in ticks. The getters came with 26.5; 25.6 only has promise properties. */
+async function mediaTimes(media) {
+  if (typeof media.getDuration === "function") return { start: ticksOf(media.getStart()), duration: ticksOf(media.getDuration()) };
+  return { start: ticksOf(await media.start), duration: ticksOf(await media.duration) };
+}
+
 const guidText = (object) => String(object.guid.toString());
 
 /** Accepts a sequence id or name; defaults to the active sequence. @param {Project} project @returns {Promise<Sequence>} */
@@ -383,7 +389,7 @@ function sameValue(a, b, tolerance = 0.01) {
   return a === b;
 }
 
-module.exports = {
+module.exports = { mediaTimes,
   ppro, CommandError, fail, messageOf, TICKS_PER_SECOND, secondsToTicks, ticksToSeconds, snapTicks, toSeconds, tickTime, ticksOf,
   exactRate, num, trackNo, str, list, kindOf, locked, commit, commitMany, getProject, getSequence, openTimeline, ticksPerFrameOf,
   Timeline, guidText, removeEntries, normPath, mediaPathOf, listProjectItems, ensureBin, asProjectItem, componentsOf, paramsOf, plain, readParam, sameValue,

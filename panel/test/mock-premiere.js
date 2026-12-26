@@ -40,7 +40,14 @@ const pass = new Set(["then", "toJSON", "constructor", "inspect", "nodeType", "a
 const HOST_TYPES = new Set(Object.keys(API));
 
 function createPremiere(options = {}) {
-  const opt = { overwriteCreatesTracks: true, insertCreatesTracks: true, floorMarks: false, positionInPixels: false, crossTrackRippleBlocks: true, readMarksAt: "execute", razor: false, ...options };
+  const opt = { overwriteCreatesTracks: true, insertCreatesTracks: true, floorMarks: false, positionInPixels: false, crossTrackRippleBlocks: true, readMarksAt: "execute", razor: false, legacy: process.env.PPRO_LEGACY === "1", ...options };
+  // legacy = Premiere 25.6: members that arrived later simply do not exist.
+  const without = (api, ...names) => {
+    if (!opt.legacy) return api;
+    const old = new Proxy(api, { get: (o, k) => (names.includes(/** @type {any} */ (k)) ? undefined : Reflect.get(o, k)) });
+    typeOf.set(old, typeOf.get(api)); rawOf.set(old, rawOf.get(api));
+    return old;
+  };
   let lockDepth = 0;
   const log = []; // undo labels
   const calls = new Set();
@@ -195,7 +202,7 @@ function createPremiere(options = {}) {
       getInPoint: () => tick(c.read()[0]), getOutPoint: () => tick(c.read()[1]),
       createSetInOutPointsAction: (a, b) => { const x = t(a), y = t(b); return action(() => set(x, y)); },
       createClearInOutPointsAction: () => action(() => { c.marks = null; }),
-      getMedia: () => wrap("Media", { getStart: () => tick(c.start), getDuration: () => tick(c.length) }),
+      getMedia: () => (opt.legacy ? { start: Promise.resolve(tick(c.start)), duration: Promise.resolve(tick(c.length)) } : wrap("Media", { getStart: () => tick(c.start), getDuration: () => tick(c.length) })),
       getFootageInterpretation: () => wrap("FootageInterpretation", { getFrameRate: () => (c.video ? c.fps : 0) }),
     });
     link(c.asItem, c); link(c.api, c);
@@ -323,7 +330,7 @@ function createPremiere(options = {}) {
         return action(() => {
           const m = { name: n, start: at, duration: d, comments, color: 0, id: String(++ids) };
           m.api = wrap("Marker", { guid: guid(m.id), getName: () => m.name, getStart: () => tick(m.start), getDuration: () => tick(m.duration), getComments: () => m.comments, getColorIndex: () => m.color, createSetColorByIndexAction: (i) => action(() => { m.color = i; }) });
-          link(m.api, m); seq.markers.push(m);
+          m.api = without(m.api, "guid"); link(m.api, m); seq.markers.push(m);
         });
       },
       createRemoveMarkerAction: (api) => action(() => { seq.markers = seq.markers.filter((m) => m.api !== api); }),
@@ -390,7 +397,7 @@ function createPremiere(options = {}) {
   project.root = folder("Root", TYPE.ROOT, null);
 
   const frames = [];
-  const manager = wrap("EncoderManager", { isAMEInstalled: opt.ame !== false, exportSequence: (...a) => { frames.push(a); return true; }, startBatchEncode: () => true });
+  const manager = without(wrap("EncoderManager", { isAMEInstalled: opt.ame !== false, exportSequence: (...a) => { frames.push(a); return true; }, startBatchEncode: () => true }), "startBatchEncode");
   const filter = (type, make) => { const f = wrap(type, {}); raw(f).component = make; return f; };
   const constants = {};
   for (const [name, values] of Object.entries(ENUMS)) {

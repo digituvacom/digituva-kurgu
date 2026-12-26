@@ -84,9 +84,7 @@ async function readSource(found) {
   const [markIn, markOut] = await read();
   let start = 0, duration = 0, frame = 0;
   try {
-    const media = await clip.getMedia();
-    start = ticksOf(media.getStart());
-    duration = ticksOf(media.getDuration());
+    ({ start, duration } = await H.mediaTimes(await clip.getMedia()));
   } catch (_) { /* unknown length: range is checked by readback */ }
   if (!audioOnly) {
     try {

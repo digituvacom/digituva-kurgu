@@ -5,7 +5,7 @@ Claude'a yazarak Adobe Premiere Pro'da düğün videosu kurgulayan eklenti paket
 > İlk deneme sürümü. Testler Premiere'in taklidiyle yapıldı; Windows'ta ve gerçek Premiere Pro'da henüz denenmedi.
 
 ## Kurulum
-**[Setup dosyasını indir (1.1.0, deneme sürümü)](https://github.com/digituvacom/digituva-kurgu/raw/indir/DigituvaKurgu-Setup.exe)**
+**[Setup dosyasını indir (1.1.1, deneme sürümü)](https://github.com/digituvacom/digituva-kurgu/raw/indir/DigituvaKurgu-Setup.exe)**
 
 Premiere Pro'yu kapat, indirdiğin dosyayı aç ve ekrandaki adımları izle. Dosya dijital imzalı olmadığı için Windows uyarı verebilir: Ek bilgi > Yine de çalıştır. Önce kliplerinin kopyasıyla dene.
 

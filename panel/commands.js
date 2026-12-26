@@ -7,7 +7,7 @@ const N = require("./names.js");
 const { createSequence, placeClips, STILL } = require("./place.js");
 const { ppro, fail, tickTime, toSeconds, ticksOf, secondsToTicks } = H;
 
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const LUMETRI_MATCH = "AE.ADBE Lumetri";
 const MARKER_TAG = "#DigituvaKurgu";
 const MAX_DB = 15;
@@ -599,8 +599,7 @@ async function mediaLength(item) {
   try {
     const clip = ppro.ClipProjectItem.cast(await item.getProjectItem());
     if (STILL.test(await clip.getMediaFilePath())) return null;
-    const media = await clip.getMedia();
-    const duration = ticksOf(media.getDuration()), start = ticksOf(media.getStart());
+    const { start, duration } = await H.mediaTimes(await clip.getMedia());
     if (!(duration > 0)) return null;
     const out = ticksOf(await item.getOutPoint());
     return { end: out > duration + 1 && start > 0 ? start + duration : duration };
@@ -769,8 +768,10 @@ async function addMarkers(args) {
   const { project, tpf } = timeline;
   const markers = await ppro.Markers.getMarkers(timeline.sequence);
   const read = () => H.locked(project, () => Array.from(markers.getMarkers() || []));
-  const guid = (m) => String(m.guid.toString());
-  const old = new Set(read().map(guid));
+  // Markers have an id only since 26.3; before that they are told apart by content.
+  const key = (m) => (m.guid ? String(m.guid.toString()) : JSON.stringify([m.getName(), ticksOf(m.getStart()), m.getComments()]));
+  /** @type {Map<string, number>} */ const old = new Map();
+  for (const m of read()) old.set(key(m), (old.get(key(m)) || 0) + 1);
   /** @type {any[]} */ const jobs = [];
   const results = await each(args.items, "items", (i) => ({ time: i.time }), async (item, result) => {
     const color = item.color == null ? null : MARKER_COLORS[item.color];
@@ -783,7 +784,7 @@ async function addMarkers(args) {
   let undoSteps = H.commitMany(project, "İşaret ekle", jobs);
   settle(jobs);
   // Colour can only be set on a marker that already exists.
-  const fresh = read().filter((m) => !old.has(guid(m)));
+  const fresh = read().filter((m) => { const left = old.get(key(m)) || 0; if (left) old.set(key(m), left - 1); return !left; });
   /** @type {any[]} */ const paints = [];
   for (const job of jobs) {
     if (job.error) continue;
@@ -895,7 +896,7 @@ async function exportSequence(args) {
   if (!accepted) fail("EXPORT_FAILED", "Premiere dışa aktarmayı başlatmadı. Ön ayarı ve hedef klasörü kontrol edin.");
   const result = { path, mode, accepted: true, fileExists: mode === "now" ? !!(await fileStat(path)) : false };
   if (mode === "now") return result;
-  if (args.startQueue === true) return { ...result, queueStarted: !!(await manager.startBatchEncode()) };
+  if (args.startQueue === true && typeof manager.startBatchEncode === "function") return { ...result, queueStarted: !!(await manager.startBatchEncode()) };
   return { ...result, queueStarted: false, note: "İş Media Encoder kuyruğuna eklendi. Kuyruk kendiliğinden başlamazsa Media Encoder'da yeşil Başlat düğmesine basın." };
 }
 
