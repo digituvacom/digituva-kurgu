@@ -5,7 +5,11 @@ Claude'a yazarak Adobe Premiere Pro'da düğün videosu kurgulayan eklenti paket
 > İlk deneme sürümü. Testler Premiere'in taklidiyle yapıldı; Windows'ta ve gerçek Premiere Pro'da henüz denenmedi.
 
 ## Kurulum
-`DigituvaKurgu-Setup.exe` dosyasını aç, ekrandaki adımları izle. Windows 10/11 (64 bit), Premiere Pro 25.6+ ve Claude masaüstü uygulaması gerekir.
+**[Setup dosyasını indir (1.1.0, deneme sürümü)](https://github.com/digituvacom/digituva-kurgu/raw/indir/DigituvaKurgu-Setup.exe)**
+
+Premiere Pro'yu kapat, indirdiğin dosyayı aç ve ekrandaki adımları izle. Dosya dijital imzalı olmadığı için Windows uyarı verebilir: Ek bilgi > Yine de çalıştır. Önce kliplerinin kopyasıyla dene.
+
+ Windows 10/11 (64 bit), Premiere Pro 25.6+ ve Claude masaüstü uygulaması gerekir.
 
 ## Parçalar
 - `server/` – Claude bağlantısı (MCP sunucusu), klip analizi, otomatik kurgu, renk eşleştirme, müzik ritmi
