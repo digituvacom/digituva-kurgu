@@ -3,7 +3,7 @@ Unicode true
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !define NAME "Digituva Kurgu"
-!define VER "1.1.1"
+!define VER "1.2.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DigituvaKurgu"
 Name "${NAME}"
 OutFile "${OUT}"
@@ -22,15 +22,13 @@ VIAddVersionKey "LegalCopyright" "Digituva Yazılım"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "side.bmp"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "Digituva Kurgu ${VER}"
-!define MUI_WELCOMEPAGE_TEXT "Claude'a yazarak Premiere Pro'da düğün videosu kurgula.$\r$\n$\r$\nGerekenler:$\r$\n- Windows 10 veya 11 (64 bit)$\r$\n- Adobe Premiere Pro 25.6 veya üzeri$\r$\n- Claude masaüstü uygulaması$\r$\n$\r$\nDevam etmeden önce Premiere Pro'daki projeni kaydet ve programı kapat.$\r$\n$\r$\nBu bir deneme sürümüdür. Önce kliplerinin kopyasıyla dene."
-!define MUI_FINISHPAGE_TITLE "Son iki adım"
-!define MUI_FINISHPAGE_TEXT "1. Claude penceresi açılınca Yükle (Install) düğmesine bas.$\r$\n$\r$\n2. Premiere Pro'da bir proje aç, sonra üst menüden Window > UXP Plugins > Digituva Kurgu panelini aç.$\r$\n$\r$\nSonra Claude'a şunu yaz:$\r$\nDigituva Kurgu bağlantısını kontrol et"
-!define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Claude bağlantısını şimdi kur"
-!define MUI_FINISHPAGE_RUN_FUNCTION OpenClaude
+!define MUI_WELCOMEPAGE_TEXT "Claude'a yazarak Premiere Pro'da düğün videosu kurgula.$\r$\n$\r$\nGerekenler:$\r$\n- Windows 10 veya 11 (64 bit)$\r$\n- Adobe Premiere Pro 25.6 veya üzeri$\r$\n- Claude masaüstü uygulaması$\r$\n$\r$\nDevam etmeden önce Premiere Pro'daki projeni kaydet, Premiere'i ve Claude'u kapat.$\r$\n$\r$\nBu bir deneme sürümüdür. Önce kliplerinin kopyasıyla dene."
+!define MUI_FINISHPAGE_TITLE "Kurulum bitti"
+!define MUI_FINISHPAGE_TEXT "$DONE"
 !define MUI_FINISHPAGE_SHOWREADME "$INSTDIR\OKU.txt"
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "Kullanım notlarını aç"
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
+Var DONE
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -51,6 +49,20 @@ Function ${un}CheckPremiere
   ${EndIf}
 FunctionEnd
 !macroend
+!macro CheckClaude un
+; Claude rewrites its settings from memory when it closes, so it must not be running while they change.
+Function ${un}CheckClaude
+  again:
+  nsExec::Exec `powershell -NoProfile -ExecutionPolicy Bypass -Command "if (Get-Process claude -ErrorAction SilentlyContinue | Where-Object { $$_.Path -match 'WindowsApps|AnthropicClaude' }) { exit 0 } else { exit 1 }"`
+  Pop $CODE
+  ${If} $CODE == 0
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Claude uygulaması açık.$\r$\n$\r$\nSaatin yanındaki Claude simgesine sağ tıkla, Çık (Quit) de. Pencereyi kapatmak yetmez. Sonra Yeniden Dene'ye bas." /SD IDCANCEL IDRETRY again
+    Abort
+  ${EndIf}
+FunctionEnd
+!macroend
+!insertmacro CheckClaude ""
+!insertmacro CheckClaude "un."
 !insertmacro CheckPremiere ""
 !insertmacro CheckPremiere "un."
 
@@ -58,15 +70,6 @@ Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP "Bu program 64 bit Windows gerektirir." /SD IDOK
     Abort
-  ${EndIf}
-FunctionEnd
-
-Function OpenClaude
-  ClearErrors
-  ExecShell "open" "$INSTDIR\DigituvaKurgu-Claude.mcpb"
-  ${If} ${Errors}
-    MessageBox MB_ICONINFORMATION "Claude masaüstü uygulaması bulunamadı.$\r$\n$\r$\nÖnce Claude'u kur ve hesabına gir. Sonra Başlat menüsünden Digituva Kurgu > Claude bağlantısını kur seçeneğini aç."
-    ExecShell "open" "https://claude.com/download"
   ${EndIf}
 FunctionEnd
 
@@ -78,16 +81,21 @@ FunctionEnd
 
 Section "Kurulum"
   Call CheckPremiere
+  Call CheckClaude
+  ; left over from 1.1
+  Delete "$INSTDIR\DigituvaKurgu-Claude.mcpb"
+  Delete "$SMPROGRAMS\Digituva Kurgu\Claude bağlantısını kur.lnk"
+  RMDir /r "$INSTDIR\app"
+  SetOutPath "$INSTDIR\app"
+  File /r "${APP}\*.*"
   SetOutPath "$INSTDIR"
   SetOverwrite on
-  File "${SRC}\DigituvaKurgu-Claude.mcpb"
   File "${SRC}\DigituvaKurgu-Premiere.ccx"
   File "/oname=DigituvaKurgu-Premiere-2.ccx" "${SRC}\yedek\DigituvaKurgu-Premiere-2.ccx"
   File "${SRC}\OKU.txt"
   File /r "${SRC}\lisanslar"
   WriteUninstaller "$INSTDIR\Kaldir.exe"
   CreateDirectory "$SMPROGRAMS\Digituva Kurgu"
-  CreateShortcut "$SMPROGRAMS\Digituva Kurgu\Claude bağlantısını kur.lnk" "$INSTDIR\DigituvaKurgu-Claude.mcpb"
   CreateShortcut "$SMPROGRAMS\Digituva Kurgu\Premiere panelini kur.lnk" "$INSTDIR\DigituvaKurgu-Premiere.ccx"
   CreateShortcut "$SMPROGRAMS\Digituva Kurgu\Kullanım notları.lnk" "$INSTDIR\OKU.txt"
   CreateShortcut "$SMPROGRAMS\Digituva Kurgu\Kaldır.lnk" "$INSTDIR\Kaldir.exe"
@@ -99,6 +107,16 @@ Section "Kurulum"
   WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"
   WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
+
+  DetailPrint "Claude bağlantısı kaydediliyor..."
+  nsExec::ExecToLog '"$INSTDIR\app\node.exe" "$INSTDIR\app\claude-kaydi.mjs" ekle "$INSTDIR\app\node.exe" "$INSTDIR\app\server\src\index.mjs"'
+  Pop $CODE
+  StrCpy $DONE "1. Claude uygulamasını aç.$\r$\n$\r$\n2. Premiere Pro'da bir proje aç, sonra üst menüden Window > UXP Plugins > Digituva Kurgu panelini aç. Birkaç saniyede bağlanır.$\r$\n$\r$\n3. Claude'a şunu yaz:$\r$\nDigituva Kurgu bağlantısını kontrol et"
+  ${If} $CODE == 4
+    StrCpy $DONE "Claude masaüstü uygulaması bu bilgisayarda bulunamadı.$\r$\n$\r$\nclaude.com/download adresinden kur, bir kez aç ve hesabına gir. Sonra Claude'u kapatıp bu kurulumu yeniden çalıştır."
+  ${ElseIf} $CODE != 0
+    StrCpy $DONE "Claude'un ayar dosyası değiştirilemedi, bağlantı kurulamayabilir.$\r$\n$\r$\nKullanıcı klasöründeki DigituvaKurgu\kurulum-kaydi.txt dosyasını destek için gönder."
+  ${EndIf}
 
   DetailPrint "Premiere paneli kuruluyor..."
   StrCpy $UPIA "$COMMONFILES64\Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe"
@@ -132,12 +150,15 @@ SectionEnd
 
 Section "Uninstall"
   Call un.CheckPremiere
+  Call un.CheckClaude
+  nsExec::ExecToLog '"$INSTDIR\app\node.exe" "$INSTDIR\app\claude-kaydi.mjs" sil'
+  Pop $0
+  RMDir /r "$INSTDIR\app"
   StrCpy $UPIA "$COMMONFILES64\Adobe\Adobe Desktop Common\RemoteComponents\UPI\UnifiedPluginInstallerAgent\UnifiedPluginInstallerAgent.exe"
   ${If} ${FileExists} "$UPIA"
     nsExec::ExecToLog '"$UPIA" /remove "Digituva Kurgu"'
     Pop $0
   ${EndIf}
-  Delete "$INSTDIR\DigituvaKurgu-Claude.mcpb"
   Delete "$INSTDIR\DigituvaKurgu-Premiere.ccx"
   Delete "$INSTDIR\DigituvaKurgu-Premiere-2.ccx"
   Delete "$INSTDIR\OKU.txt"
@@ -148,5 +169,5 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Digituva Kurgu\*.lnk"
   RMDir "$SMPROGRAMS\Digituva Kurgu"
   DeleteRegKey HKCU "${UNKEY}"
-  MessageBox MB_ICONINFORMATION "Kaldırıldı.$\r$\n$\r$\nClaude'daki bağlantıyı Ayarlar > Uzantılar (Extensions) bölümünden kaldırabilirsin.$\r$\n$\r$\nKullanıcı klasöründeki DigituvaKurgu klasörüne dokunulmadı, çünkü eski projelerin oradaki yazı ve müzik dosyalarını kullanıyor olabilir." /SD IDOK
+  MessageBox MB_ICONINFORMATION "Kaldırıldı.$\r$\n$\r$\nKullanıcı klasöründeki DigituvaKurgu klasörüne dokunulmadı, çünkü eski projelerin oradaki yazı ve müzik dosyalarını kullanıyor olabilir." /SD IDOK
 SectionEnd

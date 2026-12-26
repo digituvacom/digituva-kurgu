@@ -7,7 +7,7 @@ const N = require("./names.js");
 const { createSequence, placeClips, STILL } = require("./place.js");
 const { ppro, fail, tickTime, toSeconds, ticksOf, secondsToTicks } = H;
 
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 const LUMETRI_MATCH = "AE.ADBE Lumetri";
 const MARKER_TAG = "#DigituvaKurgu";
 const MAX_DB = 15;

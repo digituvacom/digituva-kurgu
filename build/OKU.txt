@@ -1,11 +1,12 @@
-﻿DİGİTUVA KURGU 1.1 (ilk deneme sürümü)
+﻿DİGİTUVA KURGU 1.2 (ilk deneme sürümü)
 
 KURULUM
 1. Premiere Pro'da projeni kaydet ve Premiere'i kapat.
-2. DigituvaKurgu-Setup.exe dosyasını aç.
+2. Claude uygulamasını tamamen kapat (saatin yanındaki simgeye sağ tıkla, Çık / Quit).
+3. DigituvaKurgu-Setup.exe dosyasını aç.
    Windows "bilgisayarınızı korudu" derse: Ek bilgi > Yine de çalıştır.
-3. Claude penceresinde "Yükle" / "Install" düğmesine bas.
-4. Premiere Pro'yu ve bir projeyi aç: Window > UXP Plugins > Digituva Kurgu
+4. Claude'u aç, sonra Premiere Pro'da bir proje aç:
+   Window > UXP Plugins > Digituva Kurgu
 
 İLK DENEME
 Önce boş bir proje ve 5-10 kısa klibin KOPYASIYLA dene. Claude'a yaz:
