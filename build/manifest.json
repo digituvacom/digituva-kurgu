@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "digituva-kurgu",
   "display_name": "Digituva Kurgu",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Claude'a yazarak Premiere Pro'da düğün videosu kurgula: seçme, kesme, renk eşleştirme, yazı ve müzik.",
   "author": { "name": "Digituva Yazılım", "url": "https://digituva.com" },
   "icon": "icon.png",

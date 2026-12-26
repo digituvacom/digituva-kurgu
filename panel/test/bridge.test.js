@@ -14,7 +14,7 @@ function harness(run) {
     drop(code) { this.readyState = 3; this.onclose({ code }); }
     get(message) { this.onmessage({ data: typeof message === "string" ? message : JSON.stringify(message) }); }
   }
-  const bridge = new Bridge({ run, version: "1.0.0", host: "27.0.0", Socket, retryMs: 20, onState: (s) => states.push(s), onEvent: (e) => events.push(e), onCommand: (c) => done.push(c) });
+  const bridge = new Bridge({ run, version: "1.0.0", host: "27.0.0", Socket, retryMs: 20, loadToken: () => "k".repeat(48), onState: (s) => states.push(s), onEvent: (e) => events.push(e), onCommand: (c) => done.push(c) });
   bridge.start();
   return { bridge, sockets, states, events, done };
 }
@@ -25,7 +25,7 @@ test("hello, serial queue, replies, events, cancel", async () => {
   const [s] = h.sockets;
   assert.equal(s.url, URL); assert.equal(new globalThis.URL(URL).hostname, "127.0.0.1");
   s.open();
-  assert.deepEqual(s.sent[0], { type: "hello", token: "__BRIDGE_TOKEN__", version: "1.0.0", host: "27.0.0" });
+  assert.deepEqual(s.sent[0], { type: "hello", token: "k".repeat(48), version: "1.0.0", host: "27.0.0" });
   s.get("çöp"); s.get({ id: 1, cmd: "a", args: { x: 1 } }); s.get({ id: 2, cmd: "bad" }); s.get({ type: "progress", pct: 5 });
   const local = h.bridge.local("set_playhead", { time: 1 });
   assert.equal((await local).ok, true);
@@ -50,4 +50,18 @@ test("reconnects, drops stale work, reports a refused key", async () => {
   assert.equal(h.states.at(-1), "rejected");
   h.bridge.stop(); await sleep(40);
   assert.equal(h.sockets.length, 2);
+});
+
+test("reads the key from the home folder; waits while there is none", async () => {
+  const { loadToken } = require("../token.js");
+  const key = "ab".repeat(24); let asked;
+  const req = (home, text) => (m) => (m === "os" ? { homedir: () => home } : { readFileSync: (p) => { asked = p; if (text == null) throw new Error("ENOENT"); return text; } });
+  assert.equal(loadToken(req("C:\\Users\\Ayşe Gül", key + "\r\n")), key);
+  assert.equal(asked, "file:/C:/Users/Ayşe Gül/DigituvaKurgu/baglanti-anahtari.txt");
+  assert.equal(loadToken(req("/home/x", key)), key); assert.equal(asked, "file:/home/x/DigituvaKurgu/baglanti-anahtari.txt");
+  assert.equal(loadToken(req("C:\\Users\\x", null)), null); assert.equal(loadToken(req("C:\\Users\\x", "bozuk")), null);
+  let ready = null; const sockets = [];
+  const b = new Bridge({ run: async () => ({ ok: true }), version: "1", host: "27", retryMs: 10, loadToken: () => ready, Socket: class { constructor() { sockets.push(this); } close() {} } });
+  b.start(); await sleep(30); assert.equal(sockets.length, 0); assert.equal(b.state, "waiting");
+  ready = key; await sleep(30); assert.equal(sockets.length, 1); b.stop();
 });

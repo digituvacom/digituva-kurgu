@@ -4,6 +4,9 @@ Claude'a yazarak Adobe Premiere Pro'da düğün videosu kurgulayan eklenti paket
 
 > İlk deneme sürümü. Testler Premiere'in taklidiyle yapıldı; Windows'ta ve gerçek Premiere Pro'da henüz denenmedi.
 
+## Kurulum
+`DigituvaKurgu-Setup.exe` dosyasını aç, ekrandaki adımları izle. Windows 10/11 (64 bit), Premiere Pro 25.6+ ve Claude masaüstü uygulaması gerekir.
+
 ## Parçalar
 - `server/` – Claude bağlantısı (MCP sunucusu), klip analizi, otomatik kurgu, renk eşleştirme, müzik ritmi
 - `panel/` – Premiere Pro UXP paneli (25.6 ve üzeri)
@@ -16,9 +19,9 @@ Claude'a yazarak Adobe Premiere Pro'da düğün videosu kurgulayan eklenti paket
 cd server && npm ci && npm test
 cd media  && npm ci && npm test
 node --test panel/test/*.test.js
-python3 build/build.py     # dist/DigituvaKurgu.zip
+python3 build/build.py     # dist/DigituvaKurgu-Setup.exe
 ```
-Node 18+, Python 3, ffmpeg gerekir. Bağlantı anahtarı her derlemede yeniden üretilir, depoda yer almaz.
+Node 18+, Python 3, ffmpeg ve NSIS (`makensis`) gerekir. Bağlantı anahtarı pakette yer almaz; her bilgisayarda ilk açılışta üretilir (`DigituvaKurgu/baglanti-anahtari.txt`).
 
 ## Lisanslar
 Fontlar OFL (`media/fonts/licenses`). Kurulum paketindeki ffmpeg/ffprobe GPLv3. Panelde kullanılan üçüncü taraf kodlar: `panel/THIRD_PARTY.md`.

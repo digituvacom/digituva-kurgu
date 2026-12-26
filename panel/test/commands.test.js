@@ -42,7 +42,7 @@ function wedding(options, files) {
 const spans = (track) => track.items.slice().sort((x, y) => x.start - y.start).map((i) => [i.start / T, i.end / T, i.in / T]);
 
 test("ping works with and without a project", async () => {
-  assert.deepEqual(await wedding().ok("ping"), { version: "1.0.0", host: "27.0.0", projectName: "Düğün.prproj", sequenceName: "Kurgu" });
+  assert.deepEqual(await wedding().ok("ping"), { version: "1.1.0", host: "27.0.0", projectName: "Düğün.prproj", sequenceName: "Kurgu" });
   const none = setup({ noProject: true });
   assert.equal((await none.ok("ping")).projectName, null);
   await none.bad("project_info", {}, "NO_PROJECT");

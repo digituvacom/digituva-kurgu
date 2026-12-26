@@ -4,7 +4,6 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { Bridge } from './bridge.mjs';
 import { Jobs } from './jobs.mjs';
 import { INSTRUCTIONS, registerTools } from './tools.mjs';
-import { TOKEN } from './token.mjs';
 import { killAllChildren, log } from './util.mjs';
 
 // stdout belongs to the MCP protocol; libraries must not print there.
@@ -25,8 +24,7 @@ function shutdown() {
 process.stdin.on('end', shutdown); process.stdin.on('close', shutdown);
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown); process.on('exit', killAllChildren);
 
-const server = new McpServer({ name: 'digituva-kurgu', version: '1.0.0' }, { instructions: INSTRUCTIONS });
+const server = new McpServer({ name: 'digituva-kurgu', version: '1.1.0' }, { instructions: INSTRUCTIONS });
 registerTools(server, { bridge, jobs });
-if (/^__.*__$/.test(process.env.DIGITUVA_TOKEN || TOKEN)) log('UYARI: köprü anahtarı kurulum paketinde değiştirilmemiş; bu bilgisayardaki her program bağlanabilir.');
 await server.connect(new StdioServerTransport());
 if (!(await bridge.start())) log(bridge.detail);

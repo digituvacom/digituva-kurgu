@@ -16,6 +16,7 @@ export function mediaInfo(file) {
   return { duration: Number(v?.duration ?? j.format.duration), video: v ? 1 : 0, audio, fps: v ? frac(v.r_frame_rate) : 25, width: v?.width, height: v?.height };
 }
 
+process.env.DIGITUVA_TOKEN ??= '__BRIDGE_TOKEN__';
 export class RealPanel {
   constructor({ port, options = {}, blind = false } = {}) {
     const self = this; this.calls = []; this.failures = []; this.events = [];
@@ -26,7 +27,7 @@ export class RealPanel {
     const load = Module._load; Module._load = function hook(id, ...rest) { return id === 'premierepro' ? self.host.ppro : id === 'uxp' ? uxp : load.call(this, id, ...rest); };
     this.api = require(path.join(PANEL, 'commands.js')); const { Bridge } = require(path.join(PANEL, 'bridge.js'));
     const run = async (cmd, args) => { const r = await this.api.run(cmd, args); this.calls.push({ cmd, args, reply: r }); if (!r.ok) this.failures.push(`${cmd}: ${r.error}`); for (const x of r.result?.results ?? r.result?.placed ?? []) if (!x.ok) this.failures.push(`${cmd} ${x.start}: ${x.error}`); return r; };
-    this.run = run; if (port) this.bridge = new Bridge({ run, version: this.api.VERSION, host: '27.0.0', Socket: function Socket() { return new WebSocket(`ws://127.0.0.1:${port}`); }, retryMs: 200, onEvent: (e) => this.events.push(e) });
+    this.run = run; if (port) this.bridge = new Bridge({ run, version: this.api.VERSION, host: '27.0.0', Socket: function Socket() { return new WebSocket(`ws://127.0.0.1:${port}`); }, retryMs: 200, loadToken: () => process.env.DIGITUVA_TOKEN, onEvent: (e) => this.events.push(e) });
   }
   async connect() { this.bridge.start(); for (let i = 0; i < 50 && this.bridge.state !== 'connected'; i++) await new Promise((r) => setTimeout(r, 100)); return this; }
   stop() { this.bridge?.stop(); }

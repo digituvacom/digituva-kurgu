@@ -1,6 +1,6 @@
 "use strict";
 // WebSocket client for the local Digituva server.
-const { TOKEN } = require("./token.js");
+const { loadToken } = require("./token.js");
 
 // The only address this panel ever connects to. The manifest has to say
 // "all" because Premiere 26.3 rejects a list with loopback addresses.
@@ -11,7 +11,7 @@ const REPLACED_RETRY_MS = 15000;
 class Bridge {
   /**
    * @param {{run:(cmd:string,args:any)=>Promise<any>, version:string, host:string, onState?:(s:string)=>void, onEvent?:(e:any)=>void,
-   *   onCommand?:(c:{cmd:string,args:any,reply?:any})=>void, Socket?:any, retryMs?:number}} options
+   *   onCommand?:(c:{cmd:string,args:any,reply?:any})=>void, Socket?:any, retryMs?:number, loadToken?:() => string|null}} options
    */
   constructor(options) {
     this.options = options;
@@ -42,13 +42,15 @@ class Bridge {
     clearTimeout(this.timer);
     if (this.stopped || this.socket) return;
     if (this.state !== "rejected") this.setState("connecting");
+    const token = (this.options.loadToken || loadToken)();
+    if (!token) { this.setState("waiting"); this.retry(); return; } // Claude has not been opened with the extension yet
     const Socket = this.options.Socket || WebSocket;
     let socket;
     try { socket = new Socket(URL); } catch (_) { this.retry(); return; }
     this.socket = socket;
     let opened = false;
     socket.onopen = () => {
-      socket.send(JSON.stringify({ type: "hello", token: TOKEN, version: this.options.version, host: this.options.host }));
+      socket.send(JSON.stringify({ type: "hello", token, version: this.options.version, host: this.options.host }));
       // The server closes at once on a bad token; stay quiet until that has passed.
       setTimeout(() => { if (this.socket === socket && opened) this.setState("connected"); }, 300);
       opened = true;

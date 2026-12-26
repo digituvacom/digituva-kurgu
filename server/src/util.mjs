@@ -17,7 +17,7 @@ export const throwIfAborted = (signal) => { if (signal?.aborted) throw new Cance
 
 export function workDir(...parts) {
   const root = process.env.DIGITUVA_WORKDIR
-    || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'DigituvaKurgu') : path.join(os.homedir(), '.digituva-kurgu'));
+    || path.join(os.homedir(), 'DigituvaKurgu'); // not AppData: Premiere could not see files Claude Desktop writes there
   const dir = path.join(root, ...parts);
   fs.mkdirSync(dir, { recursive: true });
   return dir;

@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { WebSocket, WebSocketServer } from 'ws';
-import { TOKEN } from './token.mjs';
+import { loadToken } from './token.mjs';
 import { CancelledError, UserError, log, sleep } from './util.mjs';
 
 export const HOST = '127.0.0.1';
@@ -25,7 +25,7 @@ const tokenOk = (given, expected) => {
 
 export class Bridge {
   #wss = null; #panel = null; #pending = new Map(); #nextId = 1; #retry = null; #closed = false; #waiters = new Set();
-  constructor({ port = Number(process.env.DIGITUVA_PORT) || DEFAULT_PORT, token = process.env.DIGITUVA_TOKEN || TOKEN, onRequest, isBusy } = {}) {
+  constructor({ port = Number(process.env.DIGITUVA_PORT) || DEFAULT_PORT, token = loadToken(), onRequest, isBusy } = {}) {
     Object.assign(this, { port, token, onRequest, isBusy });
     this.state = 'kapali'; this.detail = ''; this.info = null; this.rejected = 0; this.lastDisconnect = null;
   }

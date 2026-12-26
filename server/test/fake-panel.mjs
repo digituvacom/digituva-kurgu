@@ -13,6 +13,7 @@ export function applyColour(buf, p = {}) {
   for (let i = 0; i < out.length; i += 3) { const v = [0, 1, 2].map((k) => (out[i + k] * m[k] - 128) * c + 128); const y = 0.21 * v[0] + 0.72 * v[1] + 0.07 * v[2]; for (let k = 0; k < 3; k++) out[i + k] = Math.max(0, Math.min(255, Math.round(y + (v[k] - y) * s))); } return out;
 }
 
+process.env.DIGITUVA_TOKEN ??= '__BRIDGE_TOKEN__'; // tests never touch the key of this computer
 export class FakePanel {
   constructor({ port, token = '__BRIDGE_TOKEN__', fail = {}, delay = 0, reconnect = false, forceFps = null } = {}) { Object.assign(this, { port, token, fail, delay, reconnect, forceFps }); this.items = []; this.sequences = []; this.markers = []; this.events = []; this.calls = []; this.closed = null; this.onCommand = null; }
   connect() {

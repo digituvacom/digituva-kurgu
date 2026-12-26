@@ -1,12 +1,11 @@
-DİGİTUVA KURGU 1.0 (ilk deneme sürümü)
+﻿DİGİTUVA KURGU 1.1 (ilk deneme sürümü)
 
 KURULUM
-1. ZIP dosyasına sağ tıkla, "Tümünü ayıkla" de.
-2. Premiere Pro'da projeni kaydet ve Premiere'i kapat.
-3. KUR.bat dosyasına çift tıkla ve ekrandaki adımları izle.
+1. Premiere Pro'da projeni kaydet ve Premiere'i kapat.
+2. DigituvaKurgu-Setup.exe dosyasını aç.
    Windows "bilgisayarınızı korudu" derse: Ek bilgi > Yine de çalıştır.
-4. Claude penceresinde "Yükle" / "Install" düğmesine bas.
-5. Premiere Pro'yu ve bir projeyi aç: Window > UXP Plugins > Digituva Kurgu
+3. Claude penceresinde "Yükle" / "Install" düğmesine bas.
+4. Premiere Pro'yu ve bir projeyi aç: Window > UXP Plugins > Digituva Kurgu
 
 İLK DENEME
 Önce boş bir proje ve 5-10 kısa klibin KOPYASIYLA dene. Claude'a yaz:
@@ -18,9 +17,10 @@ Sonra:
 BİLMEN GEREKENLER
 - Orijinal videolar değiştirilmez. Her kurgu yeni bir sequence olarak açılır.
 - Proje otomatik kaydedilmez, beğenince sen kaydet.
+- Hazırlanan yazı, efekt ve müzik dosyaları kullanıcı klasöründeki DigituvaKurgu klasöründedir. Projelerin bunları kullanır, silme.
 - Paketin içinde müzik yoktur.
 - BRAW, R3D ve CRM dosyaları desteklenmez.
 - Sorun olursa panelde "Tanılama bilgisini kopyala"ya bas, Claude'a yapıştır.
 
 LİSANSLAR
-Fontlar OFL lisanslıdır (media/fonts/licenses). ffmpeg GPLv3'tür (server/bin/LISANS.txt).
+Açık kaynak bileşenlerin lisansları "lisanslar" klasöründedir.
