@@ -344,6 +344,7 @@ function createPremiere(options = {}) {
       getVideoTrackCount: () => seq.video.length, getAudioTrackCount: () => seq.audio.length,
       getVideoTrack: (i) => seq.video[i].api, getAudioTrack: (i) => seq.audio[i].api,
       getEndTime: () => tick(Math.max(0, ...[...seq.video, ...seq.audio].flatMap((x) => x.items.map((i) => i.end)))),
+      getSelection: () => { if (opt.noSelectionApi) throw new Error('no selection'); return wrap("TrackItemSelection", { getTrackItems: () => [...seq.video, ...seq.audio].flatMap((x) => x.items).filter((i) => i.selected).map((i) => i.api) }); },
       getPlayerPosition: () => tick(seq.playhead), setPlayerPosition: (time) => { seq.playhead = t(time); return true; },
     });
     link(seq.api, seq);

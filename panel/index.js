@@ -238,11 +238,12 @@ onPress($("diagnose"), async () => {
   setTimeout(() => { button.textContent = label; diagnosing = false; }, 1800);
 });
 
-function fold(name, open) {
+function fold(name, open, changed) {
   const toggle = $(`${name}Toggle`), draw = () => {
     show($(`${name}Body`), open);
     $(`${name}Sign`).textContent = open ? "−" : "+";
     toggle.setAttribute("aria-expanded", String(open));
+    if (changed) changed(open);
   };
   onPress(toggle, () => { open = !open; draw(); });
   draw();
@@ -259,7 +260,7 @@ function followTheme() {
 
 followTheme();
 library = new Library({ bridge, host: hostInfo().version, root: $("libraryBody"), make, control, onPress, report: addRecent });
-fold("library", true);
+fold("library", true, (open) => library.open(open));
 loadFixes();
 fold("recent", true);
 fold("help", !received);

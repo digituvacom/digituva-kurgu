@@ -88,6 +88,7 @@ body { background-color: var(--ground); color: var(--ink); }
 .choice.on { border-color: var(--link); color: var(--ink); }
 .choice.swatch { width: 18px; height: 18px; padding: 0; border-width: 2px; }
 .note.failed { color: var(--alarm); }
+.more { margin-top: 8px; }
 .card-group { margin-top: 10px; color: var(--soft); font-weight: 700; }
 .card-row { display: flex; flex-direction: row; flex-wrap: wrap; }
 .card { width: 128px; margin: 6px 8px 4px 0; border: 1px solid var(--line); border-radius: 5px; background-color: var(--raised); overflow: hidden; }

@@ -3,7 +3,7 @@ Unicode true
 !include "LogicLib.nsh"
 !include "x64.nsh"
 !define NAME "Digituva Kurgu"
-!define VER "1.3.0"
+!define VER "1.3.1"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DigituvaKurgu"
 Name "${NAME}"
 OutFile "${OUT}"

@@ -29,7 +29,7 @@ Panel->server events: {"type":"request","action":"cancel"} ; {"type":"request","
 - trim {track,start,newIn?,newOut?,newStart?,newEnd?}; move {track,start,to}; remove {items[{kind,track,start}],ripple}; split {track,at}
 - add_markers {items:[{time,name,comment,color:"red"|..,duration?}]}; clear_markers {onlyOurs}
 - template_target {sequence?} -> {sequence,width,height,fps,playhead}; insert_template {path,start,duration,name?,bin?} -> {track,start,end}: lowest free picture track from V2 up
-- selected_clips -> {items:[{track,start,end}]}; apply_motion {id}: panel/motions.js preset on the clips selected in Premiere
+- stash_template {path,bin?}: only into the bin; apply_to_selection {params}|{transition,edge}; apply_motion {id}: panel/motions.js preset on the clips selected in Premiere
 - export_frame {time,path,width,height} -> {path}
 - export_sequence {path,preset,mode:"ame"|"now"}; set_playhead {time}; save_project
 Every mutation is one undoable transaction. Errors never crash the panel.

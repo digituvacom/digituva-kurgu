@@ -7,313 +7,235 @@ module.exports = {
    "id": "ipek-imza",
    "name": "İpek İmza",
    "group": "çift isimleri",
-   "about": "El yazısı isimler mürekkep akar gibi yazılır, altına zarif bir kıvrım çizilir.",
-   "duration": 6,
-   "rest": 7
+   "about": "El yazısı isimler mürekkep akar gibi yazılır, altına zarif bir kıvrım çizilir."
   },
   {
    "id": "harf-bugusu",
    "name": "Harf Buğusu",
    "group": "çift isimleri",
-   "about": "Harfler tek tek buğudan netleşir; sade ve romantik serif.",
-   "duration": 5,
-   "rest": 7
+   "about": "Harfler tek tek buğudan netleşir; sade ve romantik serif."
   },
   {
    "id": "altin-varak",
    "name": "Altın Varak",
    "group": "çift isimleri",
-   "about": "Altın folyo büyük harfler, ucunda parıltıyla açılır; bekleyişte ışık üzerinden kayar.",
-   "duration": 6,
-   "rest": 7
+   "about": "Altın folyo büyük harfler, ucunda parıltıyla açılır; bekleyişte ışık üzerinden kayar."
   },
   {
    "id": "ince-cizgi",
    "name": "İnce Çizgi",
    "group": "çift isimleri",
-   "about": "İnce bir çizgi çizilir, isimler çizginin iki yanından süzülür. Dikey videoda alt alta dizilir.",
-   "duration": 5,
-   "rest": 7
+   "about": "İnce bir çizgi çizilir, isimler çizginin iki yanından süzülür. Dikey videoda alt alta dizilir."
   },
   {
    "id": "halka-monogram",
    "name": "Halka Monogram",
    "group": "çift isimleri",
-   "about": "İki ince halka çizilir, baş harfler ortada buluşur, isimler altında açılır.",
-   "duration": 6,
-   "rest": 7
+   "about": "İki ince halka çizilir, baş harfler ortada buluşur, isimler altında açılır."
   },
   {
    "id": "cicek-dali",
    "name": "Çiçek Dalı",
    "group": "çift isimleri",
-   "about": "İsimlerin üstünde ve altında çizgi yapraklı dallar büyür, çiçekler açar.",
-   "duration": 6,
-   "rest": 7
+   "about": "İsimlerin üstünde ve altında çizgi yapraklı dallar büyür, çiçekler açar."
   },
   {
    "id": "golge-ampersand",
    "name": "Büyük Ve İşareti",
    "group": "çift isimleri",
-   "about": "Arkada dev, yarı saydam “&”; isimler üzerinde çapraz yerleşir ve zıt yönde süzülür.",
-   "duration": 5,
-   "rest": 7
+   "about": "Arkada dev, yarı saydam “&”; isimler üzerinde çapraz yerleşir ve zıt yönde süzülür."
   },
   {
    "id": "kemer",
    "name": "Kemer Çerçeve",
    "group": "çift isimleri",
-   "about": "Çift çizgili zarif kemer aşağıdan yukarı çizilir, isimler içinde belirir.",
-   "duration": 6,
-   "rest": 7
+   "about": "Çift çizgili zarif kemer aşağıdan yukarı çizilir, isimler içinde belirir."
   },
   {
    "id": "tarihi-kaydet",
    "name": "Tarihi Kaydet",
    "group": "tarih/mekân",
-   "about": "Gün, ay ve yıl davetiye düzeninde ince çizgilerle ayrılır. Metne “12 Eylül 2026” yazın.",
-   "duration": 5,
-   "rest": 7
+   "about": "Gün, ay ve yıl davetiye düzeninde ince çizgilerle ayrılır. Metne “12 Eylül 2026” yazın."
   },
   {
    "id": "mekan-pini",
    "name": "Mekân İğnesi",
    "group": "tarih/mekân",
-   "about": "Konum iğnesi yumuşakça düşer, halka yayılır, mekân adı yanından açılır.",
-   "duration": 4.5,
-   "rest": 7
+   "about": "Konum iğnesi yumuşakça düşer, halka yayılır, mekân adı yanından açılır."
   },
   {
    "id": "cizgi-arasi",
    "name": "Çizgi Arası",
    "group": "tarih/mekân",
-   "about": "Metin iki yanındaki uzayan çizgiler arasında dar aralıktan açılır. Tarih için ideal.",
-   "duration": 4.5,
-   "rest": 7
+   "about": "Metin iki yanındaki uzayan çizgiler arasında dar aralıktan açılır. Tarih için ideal."
   },
   {
    "id": "rakam-cevirme",
    "name": "Rakam Çevirme",
    "group": "tarih/mekân",
-   "about": "Rakamlar sayaç gibi döner ve tarihte durur; harfler aynı yuvadan yükselir.",
-   "duration": 5,
-   "rest": 7
+   "about": "Rakamlar sayaç gibi döner ve tarihte durur; harfler aynı yuvadan yükselir."
   },
   {
    "id": "bolum-numarasi",
    "name": "Bölüm Numarası",
    "group": "bölüm başlığı",
-   "about": "Dev kontur numara arkada çizilir, bölüm adı önünden geçer. “1. Gelin Hazırlığı” yazın.",
-   "duration": 4,
-   "rest": 7
+   "about": "Dev kontur numara arkada çizilir, bölüm adı önünden geçer. “1. Gelin Hazırlığı” yazın."
   },
   {
    "id": "maske-kayma",
    "name": "Maske Kayma",
    "group": "bölüm başlığı",
-   "about": "Başlık çizginin üstünden yükselir, alt satır çizginin altından iner. Net ve modern.",
-   "duration": 4,
-   "rest": 7
+   "about": "Başlık çizginin üstünden yükselir, alt satır çizginin altından iner. Net ve modern."
   },
   {
    "id": "cerceve-cizimi",
    "name": "Çerçeve Çizimi",
    "group": "bölüm başlığı",
-   "about": "İnce çerçeve karşı köşelerden çizilir; alt yazı çerçevenin kenarındaki boşluğa oturur.",
-   "duration": 4.5,
-   "rest": 7
+   "about": "İnce çerçeve karşı köşelerden çizilir; alt yazı çerçevenin kenarındaki boşluğa oturur."
   },
   {
    "id": "ikiye-bolunme",
    "name": "İkiye Bölünme",
    "group": "bölüm başlığı",
-   "about": "Yazının üst ve alt yarısı zıt yönlerden kayıp ortada birleşir.",
-   "duration": 4,
-   "rest": 7
+   "about": "Yazının üst ve alt yarısı zıt yönlerden kayıp ortada birleşir."
   },
   {
    "id": "renk-perdesi",
    "name": "Renk Perdesi",
    "group": "bölüm başlığı",
-   "about": "Renkli bloklar satırları örter, çekilirken yazıyı açığa çıkarır.",
-   "duration": 4,
-   "rest": 7
+   "about": "Renkli bloklar satırları örter, çekilirken yazıyı açığa çıkarır."
   },
   {
    "id": "cam-bant",
    "name": "Cam Bant",
    "group": "alt bant",
-   "about": "Yarı saydam buzlu cam panel, ince ışık kenarı ve kayan parlama.",
-   "duration": 5,
-   "rest": 7
+   "about": "Yarı saydam buzlu cam panel, ince ışık kenarı ve kayan parlama."
   },
   {
    "id": "dikey-cizgi",
    "name": "Dikey Çizgi",
    "group": "alt bant",
-   "about": "Dikey vurgu çizgisi uzar, isim ve açıklama arkasından kayarak çıkar.",
-   "duration": 4.5,
-   "rest": 7
+   "about": "Dikey vurgu çizgisi uzar, isim ve açıklama arkasından kayarak çıkar."
   },
   {
    "id": "cift-serit",
    "name": "Çift Şerit",
    "group": "alt bant",
-   "about": "İki renkli şerit art arda açılır; açık zeminde koyu isim, vurgu şeridinde görev.",
-   "duration": 4.5,
-   "rest": 7
+   "about": "İki renkli şerit art arda açılır; açık zeminde koyu isim, vurgu şeridinde görev."
   },
   {
    "id": "imza-bant",
    "name": "İmza Bant",
    "group": "alt bant",
-   "about": "El yazısı isim yazılır, altındaki fırça çizgisi imza gibi savrulur.",
-   "duration": 5,
-   "rest": 7
+   "about": "El yazısı isim yazılır, altındaki fırça çizgisi imza gibi savrulur."
   },
   {
    "id": "genis-nefes",
    "name": "Geniş Nefes",
    "group": "sinematik",
-   "about": "Harf aralıkları yavaşça genişler; film açılışı sakinliği.",
-   "duration": 6,
-   "rest": 7
+   "about": "Harf aralıkları yavaşça genişler; film açılışı sakinliği."
   },
   {
    "id": "isik-gecisi",
    "name": "Işık Geçişi",
    "group": "sinematik",
-   "about": "Karanlıktaki kontur yazı, üzerinden geçen ışık huzmesiyle dolar.",
-   "duration": 5,
-   "rest": 7
+   "about": "Karanlıktaki kontur yazı, üzerinden geçen ışık huzmesiyle dolar."
   },
   {
    "id": "afis",
    "name": "Sinema Afişi",
    "group": "sinematik",
-   "about": "Uzun dar afiş harfleri dikeyde esneyerek oturur, altında künye satırı.",
-   "duration": 5,
-   "rest": 7
+   "about": "Uzun dar afiş harfleri dikeyde esneyerek oturur, altında künye satırı."
   },
   {
    "id": "sis-dagilma",
    "name": "Sis Dağılması",
    "group": "sinematik",
-   "about": "Yazı sis perdesinin içinden düzensiz lekelerle belirir ve aynı şekilde dağılır.",
-   "duration": 5.5,
-   "rest": 7
+   "about": "Yazı sis perdesinin içinden düzensiz lekelerle belirir ve aynı şekilde dağılır."
   },
   {
    "id": "anamorfik",
    "name": "Anamorfik Parlama",
    "group": "sinematik",
-   "about": "Yatay mercek parlaması ortadan açılır ve yazıyı iki yana doğru aydınlatır.",
-   "duration": 4.5,
-   "rest": 7
+   "about": "Yatay mercek parlaması ortadan açılır ve yazıyı iki yana doğru aydınlatır."
   },
   {
    "id": "kinetik-kelime",
    "name": "Kinetik Kelime",
    "group": "reels",
-   "about": "Kelimeler sırayla ekranı doldurup yerini bir sonrakine bırakır. Dikey video için.",
-   "duration": 4,
-   "rest": 7
+   "about": "Kelimeler sırayla ekranı doldurup yerini bir sonrakine bırakır. Dikey video için."
   },
   {
    "id": "ritim-yigini",
    "name": "Ritim Yığını",
    "group": "reels",
-   "about": "Her satır tam genişliğe oturur; dolu ve kontur satırlar sağdan soldan çarparak dizilir.",
-   "duration": 4,
-   "rest": 7
+   "about": "Her satır tam genişliğe oturur; dolu ve kontur satırlar sağdan soldan çarparak dizilir."
   },
   {
    "id": "daktilo",
    "name": "Daktilo",
    "group": "reels",
-   "about": "Harfler imleçle birlikte daktilo ritminde yazılır, sonunda geri silinir.",
-   "duration": 5,
-   "rest": 7
+   "about": "Harfler imleçle birlikte daktilo ritminde yazılır, sonunda geri silinir."
   },
   {
    "id": "etiket",
    "name": "Etiket",
    "group": "reels",
-   "about": "Her satır yuvarlak köşeli etikette zıplayarak gelir; kalabalık görüntüde çok okunaklı.",
-   "duration": 4,
-   "rest": 7
+   "about": "Her satır yuvarlak köşeli etikette zıplayarak gelir; kalabalık görüntüde çok okunaklı."
   },
   {
    "id": "neon",
    "name": "Neon Yazı",
    "group": "reels",
-   "about": "Yumuşak neon tüp yazı hafifçe titreyerek yanar. Kına ve eğlence sahneleri için.",
-   "duration": 4.5,
-   "rest": 7
+   "about": "Yumuşak neon tüp yazı hafifçe titreyerek yanar. Kına ve eğlence sahneleri için."
   },
   {
    "id": "dalga-harf",
    "name": "Dalga Harfler",
    "group": "reels",
-   "about": "Harfler dalga halinde zıplayarak yerleşir; neşeli ve sıcak.",
-   "duration": 4,
-   "rest": 7
+   "about": "Harfler dalga halinde zıplayarak yerleşir; neşeli ve sıcak."
   },
   {
    "id": "film-jenerigi",
    "name": "Film Jeneriği",
    "group": "bitiş/teşekkür",
-   "about": "Aşağıdan yukarı akan jenerik. Satır satır “Görev: İsim” yazın; alt yazı başlık olur.",
-   "duration": 12,
-   "rest": 7
+   "about": "Aşağıdan yukarı akan jenerik. Satır satır “Görev: İsim” yazın; alt yazı başlık olur."
   },
   {
    "id": "defne-celengi",
    "name": "Defne Çelengi",
    "group": "bitiş/teşekkür",
-   "about": "İki defne dalı yazıyı çember gibi sarar; teşekkür kapanışı için.",
-   "duration": 6,
-   "rest": 7
+   "about": "İki defne dalı yazıyı çember gibi sarar; teşekkür kapanışı için."
   },
   {
    "id": "kalp-ipligi",
    "name": "Kalp İpliği",
    "group": "bitiş/teşekkür",
-   "about": "Tek bir iplik soldan girer, ortada kalp çizer ve sağdan çıkar.",
-   "duration": 5.5,
-   "rest": 7
+   "about": "Tek bir iplik soldan girer, ortada kalp çizer ve sağdan çıkar."
   },
   {
    "id": "soz-fisiltisi",
    "name": "Söz Fısıltısı",
    "group": "altyazı-söz",
-   "about": "Yemin ve şiir satırları kelime kelime fısıltı gibi belirir; büyük tırnak işareti.",
-   "duration": 6,
-   "rest": 7
+   "about": "Yemin ve şiir satırları kelime kelime fısıltı gibi belirir; büyük tırnak işareti."
   },
   {
    "id": "alinti-satir",
    "name": "Satır Satır Alıntı",
    "group": "altyazı-söz",
-   "about": "Sola yaslı alıntı; satırlar sırayla yükselir, yanındaki ince çizgi metinle uzar.",
-   "duration": 6,
-   "rest": 7
+   "about": "Sola yaslı alıntı; satırlar sırayla yükselir, yanındaki ince çizgi metinle uzar."
   },
   {
    "id": "vurgulu-altyazi",
    "name": "Vurgulu Altyazı",
    "group": "altyazı-söz",
-   "about": "Konuşma altyazısı; okunan kelime sırayla renkli vurgulanır.",
-   "duration": 3.5,
-   "rest": 7
+   "about": "Konuşma altyazısı; okunan kelime sırayla renkli vurgulanır."
   },
   {
    "id": "yumusak-serit",
    "name": "Yumuşak Şerit",
    "group": "altyazı-söz",
-   "about": "Kenarları eriyen koyu şerit üzerinde sakin altyazı; parlak sahnede bile okunur.",
-   "duration": 4,
-   "rest": 7
+   "about": "Kenarları eriyen koyu şerit üzerinde sakin altyazı; parlak sahnede bile okunur."
   }
  ],
  "overlays": [
@@ -321,237 +243,201 @@ module.exports = {
    "id": "altin-bokeh",
    "name": "Altın Bokeh",
    "group": "ışık",
-   "about": "Yavaşça süzülen sıcak, yumuşak ışık daireleri.",
-   "rest": 5
+   "about": "Yavaşça süzülen sıcak, yumuşak ışık daireleri."
   },
   {
    "id": "isik-sizmasi",
    "name": "Işık Sızması",
    "group": "ışık",
-   "about": "Kenardan giren turuncu-pembe analog ışık sızmaları.",
-   "rest": 5
+   "about": "Kenardan giren turuncu-pembe analog ışık sızmaları."
   },
   {
    "id": "isik-huzmesi",
    "name": "Işık Huzmesi",
    "group": "ışık",
-   "about": "Üst köşeden süzülen güneş ışınları.",
-   "rest": 5
+   "about": "Üst köşeden süzülen güneş ışınları."
   },
   {
    "id": "altin-tozu",
    "name": "Altın Tozu",
    "group": "parçacık",
-   "about": "Havada uçuşan ince altın toz zerreleri.",
-   "rest": 5
+   "about": "Havada uçuşan ince altın toz zerreleri."
   },
   {
    "id": "isiltilar",
    "name": "Işıltılar",
    "group": "parçacık",
-   "about": "Yıldız uçlu, kısa ömürlü zarif parıltılar.",
-   "rest": 5
+   "about": "Yıldız uçlu, kısa ömürlü zarif parıltılar."
   },
   {
    "id": "peri-isiklari",
    "name": "Peri Işıkları",
    "group": "ışık",
-   "about": "Üst kenarda sarkan, usulca göz kırpan ışık dizileri.",
-   "rest": 5
+   "about": "Üst kenarda sarkan, usulca göz kırpan ışık dizileri."
   },
   {
    "id": "kar",
    "name": "Kar",
    "group": "parçacık",
-   "about": "Derinlikli, yumuşak ve sakin kar yağışı.",
-   "rest": 5
+   "about": "Derinlikli, yumuşak ve sakin kar yağışı."
   },
   {
    "id": "gul-yapraklari",
    "name": "Gül Yaprakları",
    "group": "parçacık",
-   "about": "Dönerek düşen pembe ve krem gül yaprakları.",
-   "rest": 5
+   "about": "Dönerek düşen pembe ve krem gül yaprakları."
   },
   {
    "id": "konfeti",
    "name": "Konfeti",
    "group": "parçacık",
-   "about": "Altın, pudra ve beyaz kâğıt konfeti; abartısız.",
-   "rest": 5
+   "about": "Altın, pudra ve beyaz kâğıt konfeti; abartısız."
   },
   {
    "id": "kalpler",
    "name": "Kalpler",
    "group": "parçacık",
-   "about": "Seyrek, ince çizgili ve yarı saydam yükselen kalpler.",
-   "rest": 5
+   "about": "Seyrek, ince çizgili ve yarı saydam yükselen kalpler."
   },
   {
    "id": "film-greni",
    "name": "Film Greni",
    "group": "film",
-   "about": "İnce organik gren; parlaklığı değiştirmez.",
-   "rest": 5
+   "about": "İnce organik gren; parlaklığı değiştirmez."
   },
   {
    "id": "eski-film",
    "name": "Eski Film",
    "group": "film",
-   "about": "Tek tük toz, saç teli ve ince dikey çizikler, hafif titreme.",
-   "rest": 5
+   "about": "Tek tük toz, saç teli ve ince dikey çizikler, hafif titreme."
   },
   {
    "id": "vinyet",
    "name": "Vinyet",
    "group": "çerçeve",
-   "about": "Kenarları yumuşakça koyulaştırır, bakışı ortaya toplar.",
-   "rest": 5
+   "about": "Kenarları yumuşakça koyulaştırır, bakışı ortaya toplar."
   },
   {
    "id": "sinema-bantlari",
    "name": "Sinema Bantları",
    "group": "çerçeve",
-   "about": "2.39:1 siyah bantlar başta kapanır, sonda açılır.",
-   "rest": 5
+   "about": "2.39:1 siyah bantlar başta kapanır, sonda açılır."
   },
   {
    "id": "yumusak-cerceve",
    "name": "Yumuşak Çerçeve",
    "group": "çerçeve",
-   "about": "Kenarlarda krem beyazı tül gibi eriyen çerçeve; anı sahneleri için.",
-   "rest": 5
+   "about": "Kenarlarda krem beyazı tül gibi eriyen çerçeve; anı sahneleri için."
   },
   {
    "id": "altin-cerceve",
    "name": "Altın Çerçeve",
    "group": "çerçeve",
-   "about": "İnce çift altın çizgi çizilir; köşeleri zarifçe kesik.",
-   "rest": 5
+   "about": "İnce çift altın çizgi çizilir; köşeleri zarifçe kesik."
   }
  ],
  "motions": [
   {
    "id": "yavas-yakinlas",
    "name": "Yavaş Yakınlaş",
-   "group": "Kamera",
-   "rest": 0
+   "group": "Kamera"
   },
   {
    "id": "yavas-uzaklas",
    "name": "Yavaş Uzaklaş",
-   "group": "Kamera",
-   "rest": 0
+   "group": "Kamera"
   },
   {
    "id": "sola-kaydir",
    "name": "Sola Kaydır",
-   "group": "Kamera",
-   "rest": 0
+   "group": "Kamera"
   },
   {
    "id": "saga-kaydir",
    "name": "Sağa Kaydır",
-   "group": "Kamera",
-   "rest": 0
+   "group": "Kamera"
   },
   {
    "id": "darbe",
    "name": "Darbe",
-   "group": "Vurgu",
-   "rest": 0
+   "group": "Vurgu"
   },
   {
    "id": "sarsinti",
    "name": "Sarsıntı",
-   "group": "Vurgu",
-   "rest": 0
+   "group": "Vurgu"
   },
   {
    "id": "kalp-atisi",
    "name": "Kalp Atışı",
-   "group": "Vurgu",
-   "rest": 0
+   "group": "Vurgu"
   },
   {
    "id": "yanip-son",
    "name": "Yanıp Sön",
-   "group": "Vurgu",
-   "rest": 9
+   "group": "Vurgu"
   },
   {
    "id": "ziplayarak-gir",
    "name": "Zıplayarak Gir",
-   "group": "Giriş",
-   "rest": 2
+   "group": "Giriş"
   },
   {
    "id": "soldan-gir",
    "name": "Soldan Gir",
-   "group": "Giriş",
-   "rest": 2
+   "group": "Giriş"
   },
   {
    "id": "sagdan-gir",
    "name": "Sağdan Gir",
-   "group": "Giriş",
-   "rest": 2
+   "group": "Giriş"
   },
   {
    "id": "alttan-gir",
    "name": "Alttan Gir",
-   "group": "Giriş",
-   "rest": 2
+   "group": "Giriş"
   },
   {
    "id": "belirerek-gir",
    "name": "Belirerek Gir",
-   "group": "Giriş",
-   "rest": 2
+   "group": "Giriş"
   },
   {
    "id": "kaybolarak-cik",
    "name": "Kaybolarak Çık",
-   "group": "Çıkış",
-   "rest": 6
+   "group": "Çıkış"
   },
   {
    "id": "yakinlasarak-cik",
    "name": "Yakınlaşarak Çık",
-   "group": "Çıkış",
-   "rest": 6
+   "group": "Çıkış"
   },
   {
    "id": "yukari-cik",
    "name": "Yukarı Çık",
-   "group": "Çıkış",
-   "rest": 6
+   "group": "Çıkış"
   }
  ],
  "transitions": [
   {
    "id": "cross_dissolve",
    "name": "Yumuşak Geçiş",
-   "group": "",
-   "rest": 4
+   "group": ""
   },
   {
    "id": "film_dissolve",
    "name": "Film Geçişi",
-   "group": "",
-   "rest": 4
+   "group": ""
   },
   {
    "id": "dip_black",
    "name": "Karartarak",
-   "group": "",
-   "rest": 4
+   "group": ""
   },
   {
    "id": "dip_white",
    "name": "Beyaza Dönerek",
-   "group": "",
-   "rest": 4
+   "group": ""
   }
  ],
  "looks": [

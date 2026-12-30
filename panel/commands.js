@@ -8,9 +8,10 @@ const { createSequence, placeClips, STILL } = require("./place.js");
 const { motionFrames } = require("./motions.js");
 const { ppro, fail, tickTime, toSeconds, ticksOf, secondsToTicks } = H;
 
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 const LUMETRI_MATCH = "AE.ADBE Lumetri";
 const MARKER_TAG = "#DigituvaKurgu";
+const TEMPLATE_BIN = "Digituva Kurgu/Şablonlar";
 const MAX_DB = 15;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -189,7 +190,7 @@ async function setColor(args) {
     const values = item.params;
     if (!values || typeof values !== "object" || !Object.keys(values).length) fail("INVALID_ARGUMENT", "Renk ayarı (params) boş.");
     for (const key of Object.keys(values)) H.num(values[key], key);
-    const { item: clip } = await timeline.find("video", item.track, item.start);
+    const { item: clip } = await clipAt(timeline, item);
     targets.push({ clip, values, result });
     if (!(await findLumetri(project, clip))) {
       const chain = await clip.getComponentChain();
@@ -245,32 +246,81 @@ async function templateTarget(args) {
   };
 }
 
-/** Puts a ready file on the lowest free picture track above V1; opens a new track when none is free. */
+/**
+ * The library file inside its own bin, imported when missing. Only that bin is read: every question to
+ * Premiere holds up its window, and a wedding project can have hundreds of files.
+ */
+async function templateItem(project, path, bin) {
+  const folder = await H.ensureBin(project, bin || TEMPLATE_BIN), wanted = H.normPath(path), name = wanted.split("/").pop();
+  const find = async () => {
+    for (const raw of Array.from((await folder.getItems()) || [])) {
+      if (H.normPath(raw.name) !== name && H.normPath(raw.name).toLowerCase() !== name) continue;
+      try { if (H.normPath(await ppro.ClipProjectItem.cast(raw).getMediaFilePath()) === wanted) return H.asProjectItem(raw); } catch (_) { /* not a clip */ }
+    }
+    return null;
+  };
+  const known = await find();
+  if (known) return known;
+  let reason = "Premiere bu dosyayı içe aktarmadı (dosya yok ya da biçimi desteklenmiyor).";
+  try { await project.importFiles([path], true, H.asProjectItem(folder), false); } catch (error) { reason = H.messageOf(error); }
+  return (await find()) || fail("IMPORT_FAILED", `Şablon içe aktarılamadı. ${reason}`);
+}
+async function stashTemplate(args) {
+  await templateItem(await H.getProject(), H.str(args.path, "path"), args.bin);
+  return { path: args.path };
+}
+
+/** Puts a ready file on the lowest free picture track above V1. Only the tracks it could land on are read. */
 async function insertTemplate(args) {
   const path = H.str(args.path, "path"), start = H.num(args.start, "start", 0), duration = H.num(args.duration, "duration", 0.04, 3600);
-  await importFiles({ paths: [path], bin: args.bin });
-  const timeline = await H.openTimeline(args);
+  const timeline = await H.openTimeline(args), { project } = timeline;
+  const item = await templateItem(project, path, args.bin);
   const from = timeline.snap(start), to = timeline.snap(start + duration), total = await timeline.count("video");
   let track = 1;
   while (track < total && (await timeline.overlapping("video", track, from, to)).length) track++;
-  const reply = await placeClips({ sequence: args.sequence, clips: [{ path, in: 0, out: duration, start, videoTrack: track, keepAudio: false, name: args.name }] });
-  const [placed] = reply.placed;
-  if (!placed.ok) fail(placed.code || "PLACE_FAILED", placed.error || "Şablon zaman çizelgesine konamadı.");
-  return { track, start: placed.start, end: placed.end, undoSteps: reply.undoSteps };
+  if (track >= total) {
+    // Every track is taken: place_clips knows how to open a new one safely.
+    const reply = await placeClips({ sequence: args.sequence, clips: [{ path, in: 0, out: duration, start, videoTrack: track, keepAudio: false, name: args.name }] });
+    const [placed] = reply.placed;
+    if (!placed.ok) fail(placed.code || "PLACE_FAILED", placed.error || "Şablon zaman çizelgesine konamadı.");
+    return { track, start: placed.start, end: placed.end, undoSteps: reply.undoSteps };
+  }
+  // Library files are silent and used whole, so no marks and no sound have to be handled.
+  H.commit(project, "Şablon ekle", () => [timeline.editor.createOverwriteItemAction(item, tickTime(from), track, 0)]);
+  timeline.refresh();
+  const entry = timeline.at(await timeline.items("video", track), from);
+  if (!entry) fail("NOT_PLACED", `Şablon V${track + 1} parçasında görünmüyor.`);
+  return { track, start: toSeconds(entry.start), end: toSeconds(entry.end), undoSteps: 1 };
 }
+
+/** Carries an already found clip into set_color & co, so they do not search the whole track again. */
+const FOUND = Symbol("entry");
+const clipAt = async (timeline, item) => item[FOUND] || timeline.find("video", item.track, item.start);
 
 /** Selected picture clips, left to right. */
 async function selectedEntries(timeline) {
-  const out = [];
-  for (const entry of await timeline.allItems("video")) if (await entry.item.getIsSelected()) out.push(entry);
+  /** @type {any[]} */ let out = [];
+  try {
+    const picked = Array.from((await (await timeline.sequence.getSelection()).getTrackItems()) || []);
+    for (const item of picked) {
+      if (!item || !("createAddVideoTransitionAction" in item)) continue; // sound
+      out.push({ item, kind: "video", track: Number(await item.getTrackIndex()), index: 0, start: ticksOf(await item.getStartTime()), end: ticksOf(await item.getEndTime()) });
+    }
+  } catch (_) {
+    out = []; // slow but certain
+    for (const entry of await timeline.allItems("video")) if (await /** @type {any} */ (entry.item).getIsSelected()) out.push(entry);
+  }
   if (!out.length) fail("NO_SELECTION", "Önce zaman çizelgesinde bir klip seçin, sonra tekrar tıklayın.");
   return out.sort((a, b) => a.start - b.start);
 }
-const target = (entry) => ({ track: entry.track, start: toSeconds(entry.start) });
+const target = (entry) => ({ track: entry.track, start: toSeconds(entry.start), [FOUND]: entry });
 
-async function selectedClips(args) {
-  const timeline = await H.openTimeline(args);
-  return { items: (await selectedEntries(timeline)).map((e) => ({ ...target(e), end: toSeconds(e.end) })) };
+/** Library colours and transitions, written onto the selected clips. */
+async function applyToSelection(args) {
+  const timeline = await H.openTimeline(args), entries = await selectedEntries(timeline);
+  if (args.params) return setColor({ sequence: args.sequence, items: entries.map((e) => ({ ...target(e), params: args.params })) });
+  const length = (e) => Math.max(0.1, Math.min(1, H.ticksToSeconds(e.end - e.start) / 2));
+  return addTransitions({ sequence: args.sequence, items: entries.map((e) => ({ ...target(e), edge: args.edge, type: args.transition, duration: length(e) })) });
 }
 
 /** One-click movement: keyframes are built around the clip's own size and position. */
@@ -305,7 +355,7 @@ async function setTransform(args) {
   const size = await timeline.sequence.getFrameSize();
   /** @type {any[]} */ const jobs = [];
   const results = await each(args.items, "items", (i) => ({ track: i.track, start: i.start }), async (item, result) => {
-    const { item: clip } = await timeline.find("video", item.track, item.start);
+    const { item: clip } = await clipAt(timeline, item);
     const frames = item.keyframes || {};
     for (const key of Object.keys(frames)) if (!["scale", "opacity", "position"].includes(key)) fail("INVALID_ARGUMENT", `"${key}" için anahtar kare desteklenmiyor.`);
     const need = (key) => item[key] != null || frames[key] != null;
@@ -403,7 +453,7 @@ async function addTransitions(args) {
     const matchName = N.resolveTransition(H.str(item.type, "type"), installed);
     if (!matchName) fail("TRANSITION_NOT_FOUND", `"${item.type}" geçişi bu Premiere kurulumunda bulunamadı.`);
     result.matchName = matchName;
-    const entry = await timeline.find("video", item.track, item.start);
+    const entry = await clipAt(timeline, item);
     const duration = Math.max(tpf, timeline.snap(H.num(item.duration, "duration", 0.01, 60)));
     if (duration > entry.end - entry.start) fail("INVALID_ARGUMENT", `Geçiş süresi (${item.duration} sn) klipten uzun.`);
     const transition = await ppro.TransitionFactory.createVideoTransition(matchName);
@@ -1016,7 +1066,7 @@ const commands = {
   list_effects: listEffects, dump_effect_params: dumpEffectParams, set_volume: setVolume, mute_track: muteTrack,
   trim, move, remove, split, add_markers: addMarkers, clear_markers: clearMarkers,
   export_frame: exportFrame, export_sequence: exportSequence, set_playhead: setPlayhead, save_project: saveProject, diagnostics,
-  template_target: templateTarget, insert_template: insertTemplate, selected_clips: selectedClips, apply_motion: applyMotion,
+  template_target: templateTarget, insert_template: insertTemplate, stash_template: stashTemplate, apply_to_selection: applyToSelection, apply_motion: applyMotion,
 };
 
 /** Never throws. @returns {Promise<{ok:true,result:any}|{ok:false,error:string,code:string}>} */

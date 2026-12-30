@@ -20,6 +20,7 @@ class Bridge {
     this.socket = null;
     this.timer = null;
     this.stopped = false;
+    this.tried = false;
     /** @type {{job:() => Promise<any>, socket:any}[]} */
     this.queue = [];
     this.busy = false;
@@ -41,7 +42,8 @@ class Bridge {
   connect() {
     clearTimeout(this.timer);
     if (this.stopped || this.socket) return;
-    if (this.state !== "rejected") this.setState("connecting");
+    if (this.state !== "rejected" && !this.tried) this.setState("connecting"); // later tries stay quiet: every change redraws the panel
+    this.tried = true;
     const token = (this.options.loadToken || loadToken)();
     if (!token) { this.setState("waiting"); this.retry(); return; } // Claude has not been opened with the extension yet
     const Socket = this.options.Socket || WebSocket;

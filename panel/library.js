@@ -8,6 +8,10 @@ const BIN = "Digituva Kurgu/Şablonlar";
 const STORE = "digituva.kurgu.sablonlar";
 const THUMB = 128; // px, one frame of a preview strip
 const ANSWER_MS = 8000;
+const PAGE = 12; // cards drawn at once; UXP lays out the whole panel on every change
+const TYPING_MS = 350;
+const FRAME_MS = 180;
+const PLAYS = 2; // a preview stops by itself, also when Premiere swallows the "mouse left" event
 const TABS = [
   { id: "titles", name: "Yazı", kind: "title", image: (c) => c.id, items: catalog.titles },
   { id: "overlays", name: "Efekt", kind: "overlay", image: (c) => c.id, items: catalog.overlays },
@@ -52,9 +56,13 @@ class Library {
     this.favourites = new Set();
     /** @type {Map<string, any>} drawn or being drawn, by request key */ this.files = new Map();
     /** @type {any[]} cards on screen */ this.cards = [];
+    this.shown = PAGE;
     this.load();
-    this.build();
   }
+  /** Nothing is drawn until the section is opened. */
+  open(on) { if (on && !this.built) { this.built = true; this.build(); } if (!on) this.stopPreview(); }
+  /** Runs once the typing pauses. */
+  later(name, work) { this.timers = this.timers || {}; clearTimeout(this.timers[name]); this.timers[name] = setTimeout(work, TYPING_MS); }
 
   load() {
     try {
@@ -76,12 +84,12 @@ class Library {
     const tabs = make("tabs");
     this.tabButtons = TABS.map((tab) => {
       const button = control(make("tab", tab.name), "tab");
-      onPress(button, () => { this.tab = tab; this.save(); this.draw(); });
+      onPress(button, () => { if (this.tab === tab) return; this.tab = tab; this.shown = PAGE; this.save(); this.draw(); });
       tabs.appendChild(button);
       return [tab, button];
     });
     root.appendChild(tabs);
-    this.search = this.field("Şablon ara", "", (value) => { this.query = value; this.drawCards(); });
+    this.search = this.field("Şablon ara", "", (value) => { this.query = value; this.shown = PAGE; this.later("search", () => this.drawCards()); });
     root.appendChild(this.search);
     this.settings = make("settings"); root.appendChild(this.settings);
     this.message = make("note"); root.appendChild(this.message);
@@ -116,9 +124,9 @@ class Library {
     settings.textContent = "";
     const seconds = [3, 5, 8, 12].map((s) => [s, `${s} sn`]);
     if (kind === "title") {
-      this.textField = this.field("Yazı (ör. Elif & Mert)", this.text, (v) => { this.text = v; this.save(); this.refresh(); this.say(this.guide()); });
+      this.textField = this.field("Yazı (ör. Elif & Mert)", this.text, (v) => { this.text = v; this.typed(); });
       settings.appendChild(this.textField);
-      settings.appendChild(this.field("Alt yazı (isteğe bağlı)", this.subtitle, (v) => { this.subtitle = v; this.save(); this.refresh(); }));
+      settings.appendChild(this.field("Alt yazı (isteğe bağlı)", this.subtitle, (v) => { this.subtitle = v; this.typed(); }));
       settings.appendChild(this.choices("Renk", COLOURS.map(([hex, name]) => [hex, name, hex]), this.colour, (v) => { this.colour = v; this.refresh(); }));
       settings.appendChild(this.choices("Süre", seconds, this.seconds, (v) => { this.seconds = v; this.refresh(); }));
     }
@@ -135,22 +143,29 @@ class Library {
     }
     return "Önce zaman çizelgesinde klibi seçin, sonra karta tıklayın. Beğenmezseniz Ctrl+Z.";
   }
+  typed() { this.later("text", () => { this.save(); this.refresh(); if (this.message.className !== "note") this.say(this.guide()); }); }
   say(text, failed) { this.message.textContent = text; this.message.className = failed ? "note failed" : "note"; }
 
   drawCards() {
-    const { grid, make, tab } = this, words = fold(this.query).split(/\s+/).filter(Boolean);
+    const { grid, make, control, onPress, tab } = this, words = fold(this.query).split(/\s+/).filter(Boolean);
     this.stopPreview();
     grid.textContent = ""; this.cards = [];
     const starred = (item) => this.favourites.has(`${tab.kind}:${item.id}`);
     const found = tab.items.filter((item) => { const all = fold(`${item.name} ${item.group || ""} ${item.about || ""}`); return words.every((w) => all.includes(w)); });
+    const ordered = [...found.filter(starred), ...found.filter((i) => !starred(i))], visible = ordered.slice(0, this.shown);
     const groups = new Map();
-    for (const item of found.filter(starred)) groups.set("Favoriler", [...(groups.get("Favoriler") || []), item]);
-    for (const item of found.filter((i) => !starred(i))) groups.set(item.group || "", [...(groups.get(item.group || "") || []), item]);
+    for (const item of visible.filter(starred)) groups.set("Favoriler", [...(groups.get("Favoriler") || []), item]);
+    for (const item of visible.filter((i) => !starred(i))) groups.set(item.group || "", [...(groups.get(item.group || "") || []), item]);
     if (!found.length) grid.appendChild(make("note", `"${this.query}" için şablon bulunamadı.`));
     for (const [name, items] of groups) {
       if (name) grid.appendChild(make("card-group", name[0].toLocaleUpperCase("tr") + name.slice(1)));
       const row = make("card-row"); grid.appendChild(row);
       for (const item of items) row.appendChild(this.card(item));
+    }
+    if (ordered.length > visible.length) {
+      const more = control(make("button more", `Daha fazla göster (${ordered.length - visible.length})`), "button");
+      onPress(more, () => { this.shown += PAGE; this.drawCards(); });
+      grid.appendChild(more);
     }
     this.refresh();
   }
@@ -160,13 +175,11 @@ class Library {
     const box = make("card"), hit = control(make("card-hit"), "button", `${item.name}: ekle`), view = make("thumb");
     const strip = document.createElement("img");
     strip.className = "strip-img"; strip.src = `library/${tab.image(item)}.jpg`; strip.alt = ""; strip.setAttribute("draggable", "false");
-    strip.style.width = `${tab.still ? THUMB : THUMB * catalog.frames}px`;
-    const rest = tab.still ? 0 : item.rest || 0;
-    strip.style.left = `${-rest * THUMB}px`;
+    strip.style.width = `${THUMB}px`;
     view.appendChild(strip); hit.appendChild(view); hit.appendChild(make("card-name", item.name));
     if (item.about) hit.setAttribute("title", item.about);
     box.appendChild(hit);
-    const card = { item, tab, box, hit, strip, rest, state: null, busy: false };
+    const card = { item, tab, box, hit, view, state: null, busy: false, look: "" };
     if (!tab.still) { hit.addEventListener("mouseenter", () => this.preview(card)); hit.addEventListener("mouseleave", () => this.stopPreview()); }
     onPress(hit, () => this.add(card));
     const foot = make("card-foot"), key = `${tab.kind}:${item.id}`;
@@ -186,17 +199,21 @@ class Library {
     return box;
   }
 
+  /** The moving strip is loaded only while the pointer is on a card. */
   preview(card) {
     this.stopPreview();
-    let frame = 0;
-    const step = () => { card.strip.style.left = `${-frame * THUMB}px`; frame = (frame + 1) % catalog.frames; };
-    step();
-    this.playing = { card, timer: setInterval(step, 130) };
+    const strip = document.createElement("img");
+    strip.className = "strip-img"; strip.src = `library/${card.tab.image(card.item)}-film.jpg`; strip.alt = "";
+    strip.style.width = `${THUMB * catalog.frames}px`; strip.style.left = "0px";
+    card.view.appendChild(strip);
+    let frame = 0, left = PLAYS * catalog.frames;
+    const step = () => { if (!left--) { this.stopPreview(); return; } strip.style.left = `${-frame * THUMB}px`; frame = (frame + 1) % catalog.frames; };
+    this.playing = { strip, view: card.view, timer: setInterval(step, FRAME_MS) };
   }
   stopPreview() {
     if (!this.playing) return;
     clearInterval(this.playing.timer);
-    this.playing.card.strip.style.left = `${-this.playing.card.rest * THUMB}px`;
+    this.playing.view.removeChild(this.playing.strip);
     this.playing = null;
   }
 
@@ -212,8 +229,11 @@ class Library {
   refresh() {
     for (const card of this.cards) {
       if (!card.state) continue;
-      const file = this.files.get(this.keyOf(card)), state = file ? file.state : "";
-      card.state.textContent = state === "ready" ? (this.dragging ? "Sürükleyin" : "Klasörde hazır") : state === "drawing" ? `%${Math.round(file.pct || 0)}` : "Hazırla";
+      const file = this.files.size ? this.files.get(this.keyOf(card)) : null, state = file ? file.state : "";
+      const label = state === "ready" ? (this.dragging ? "Sürükleyin" : "Klasörde hazır") : state === "drawing" ? `%${Math.round(file.pct || 0)}` : "Hazırla";
+      if (card.look === state + label) continue; // untouched cards are not written to
+      card.look = state + label;
+      card.state.textContent = label;
       card.state.className = `card-state${state ? ` ${state}` : ""}`;
       card.box.className = `card${state === "ready" && this.dragging ? " can-drag" : ""}`;
     }
@@ -257,10 +277,11 @@ class Library {
     if (state !== "ready") { this.files.delete(key); this.refresh(); file.reject(new Error(result.error || "Şablon hazırlanamadı.")); return; }
     Object.assign(file, { path: result.path, name: result.name, duration: Number(result.duration) });
     // Older Premiere cannot take a drop from the panel, but its own project panel can be dragged from.
-    if (!this.dragging) { try { await this.ask("import_files", { paths: [file.path], bin: BIN }); } catch (error) { this.files.delete(key); this.refresh(); file.reject(error); return; } }
+    if (!this.dragging) { try { await this.ask("stash_template", { path: file.path, bin: BIN }); } catch (error) { this.files.delete(key); this.refresh(); file.reject(error); return; } }
     file.state = "ready"; this.refresh(); file.resolve(file);
   }
   setConnected(on) {
+    if (this.connected === on) return;
     this.connected = on;
     if (!on) for (const [key, file] of [...this.files]) if (file.state === "drawing") this.settle(key, "failed", { error: "Claude bağlantısı koptu; şablon yarım kaldı." });
   }
@@ -299,9 +320,8 @@ class Library {
       return `${item.name} V${done.track + 1} parçasına eklendi`;
     }
     if (tab.kind === "motion") return this.summary(item.name, await this.ask("apply_motion", { id: item.id }));
-    const { items } = await this.ask("selected_clips", {});
-    if (tab.kind === "look") return this.summary(item.name, await this.ask("set_color", { items: items.map(({ track, start }) => ({ track, start, params: weaken(item.params, this.strength) })) }));
-    return this.summary(item.name, await this.ask("add_transitions", { items: items.map(({ track, start, end }) => ({ track, start, edge: this.edge, type: item.id, duration: Math.max(0.1, Math.min(1, (end - start) / 2)) })) }));
+    if (tab.kind === "look") return this.summary(item.name, await this.ask("apply_to_selection", { params: weaken(item.params, this.strength) }));
+    return this.summary(item.name, await this.ask("apply_to_selection", { transition: item.id, edge: this.edge }));
   }
   summary(name, reply) {
     const good = reply.results.filter((r) => r.ok), bad = reply.results.find((r) => !r.ok), warned = good.find((r) => r.warning);
