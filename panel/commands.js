@@ -5,9 +5,10 @@
 const H = require("./host.js");
 const N = require("./names.js");
 const { createSequence, placeClips, STILL } = require("./place.js");
+const { motionFrames } = require("./motions.js");
 const { ppro, fail, tickTime, toSeconds, ticksOf, secondsToTicks } = H;
 
-const VERSION = "1.2.1";
+const VERSION = "1.3.0";
 const LUMETRI_MATCH = "AE.ADBE Lumetri";
 const MARKER_TAG = "#DigituvaKurgu";
 const MAX_DB = 15;
@@ -232,6 +233,65 @@ async function setColor(args) {
   return { results, undoSteps, sequence: H.guidText(timeline.sequence) };
 }
 
+// ---------------------------------------------------------------- template library
+/** Frame size, frame rate and playhead of the open sequence: what a template file is drawn for. */
+async function templateTarget(args) {
+  const timeline = await H.openTimeline(args);
+  const size = await timeline.sequence.getFrameSize();
+  return {
+    sequence: H.guidText(timeline.sequence), width: size.width, height: size.height,
+    fps: Math.round((H.TICKS_PER_SECOND / timeline.tpf) * 1000) / 1000,
+    playhead: toSeconds(ticksOf(await timeline.sequence.getPlayerPosition())),
+  };
+}
+
+/** Puts a ready file on the lowest free picture track above V1; opens a new track when none is free. */
+async function insertTemplate(args) {
+  const path = H.str(args.path, "path"), start = H.num(args.start, "start", 0), duration = H.num(args.duration, "duration", 0.04, 3600);
+  await importFiles({ paths: [path], bin: args.bin });
+  const timeline = await H.openTimeline(args);
+  const from = timeline.snap(start), to = timeline.snap(start + duration), total = await timeline.count("video");
+  let track = 1;
+  while (track < total && (await timeline.overlapping("video", track, from, to)).length) track++;
+  const reply = await placeClips({ sequence: args.sequence, clips: [{ path, in: 0, out: duration, start, videoTrack: track, keepAudio: false, name: args.name }] });
+  const [placed] = reply.placed;
+  if (!placed.ok) fail(placed.code || "PLACE_FAILED", placed.error || "Şablon zaman çizelgesine konamadı.");
+  return { track, start: placed.start, end: placed.end, undoSteps: reply.undoSteps };
+}
+
+/** Selected picture clips, left to right. */
+async function selectedEntries(timeline) {
+  const out = [];
+  for (const entry of await timeline.allItems("video")) if (await entry.item.getIsSelected()) out.push(entry);
+  if (!out.length) fail("NO_SELECTION", "Önce zaman çizelgesinde bir klip seçin, sonra tekrar tıklayın.");
+  return out.sort((a, b) => a.start - b.start);
+}
+const target = (entry) => ({ track: entry.track, start: toSeconds(entry.start) });
+
+async function selectedClips(args) {
+  const timeline = await H.openTimeline(args);
+  return { items: (await selectedEntries(timeline)).map((e) => ({ ...target(e), end: toSeconds(e.end) })) };
+}
+
+/** One-click movement: keyframes are built around the clip's own size and position. */
+async function applyMotion(args) {
+  const timeline = await H.openTimeline(args);
+  const size = await timeline.sequence.getFrameSize();
+  const items = [];
+  for (const entry of await selectedEntries(timeline)) {
+    const motion = await intrinsic(timeline.project, entry.item, "Motion");
+    const read = async (key) => { const p = N.pick(motion, N.MOTION[key]); return p ? H.readParam(p.param) : undefined; };
+    const scale = Number(await read("scale")) || 100;
+    let position = await read("position");
+    if (!Array.isArray(position)) position = [0.5, 0.5];
+    if (position.some((v) => Math.abs(v) > 8)) position = [position[0] / size.width, position[1] / size.height];
+    const keyframes = motionFrames(H.str(args.id, "id"), { duration: H.ticksToSeconds(entry.end - entry.start), frame: H.ticksToSeconds(timeline.tpf), scale, position });
+    if (!keyframes) fail("UNKNOWN_MOTION", `"${args.id}" adında bir hareket yok.`);
+    items.push({ ...target(entry), keyframes });
+  }
+  return setTransform({ sequence: args.sequence, items });
+}
+
 // ---------------------------------------------------------------- transform & blend
 async function intrinsic(project, clip, kind) {
   const component = (await H.componentsOf(project, clip)).find((c) => c.matchName === `AE.ADBE ${kind}`);
@@ -361,6 +421,7 @@ async function addTransitions(args) {
     if (job.error) continue;
     if (!spans.has(job.track)) spans.set(job.track, await transitionSpans(timeline, job.track));
     if (spans.get(job.track).some(([from, to]) => from <= job.at + tpf && to >= job.at - tpf)) job.result.ok = true;
+    else if (spans.get(job.track).unreadable) { job.result.ok = true; job.result.warning = job.result.warning || "Geçiş eklendi; bu Premiere sürümü geçişleri geri okutmadığı için gözle kontrol edin."; }
     else reject(job.result, new H.CommandError("NOT_VERIFIED", "Premiere geçişi kabul etti ama zaman çizelgesinde görünmüyor. Klibin ucunda yeterli pay olmayabilir."));
   }
   return { results, undoSteps };
@@ -378,8 +439,9 @@ async function lacksHandles(timeline, track, entry, edge, duration) {
 /** @param {InstanceType<typeof H.Timeline>} timeline */
 async function transitionSpans(timeline, trackIndex) {
   const track = await timeline.track("video", trackIndex);
-  const spans = [];
+  /** @type {any} */ const spans = [];
   for (const t of Array.from(track.getTrackItems(ppro.Constants.TrackItemType.TRANSITION, false) || [])) {
+    if (!t) { spans.unreadable = true; continue; } // Premiere 25.6 lists transitions as null
     spans.push([ticksOf(await t.getStartTime()), ticksOf(await t.getEndTime())]);
   }
   return spans;
@@ -954,6 +1016,7 @@ const commands = {
   list_effects: listEffects, dump_effect_params: dumpEffectParams, set_volume: setVolume, mute_track: muteTrack,
   trim, move, remove, split, add_markers: addMarkers, clear_markers: clearMarkers,
   export_frame: exportFrame, export_sequence: exportSequence, set_playhead: setPlayhead, save_project: saveProject, diagnostics,
+  template_target: templateTarget, insert_template: insertTemplate, selected_clips: selectedClips, apply_motion: applyMotion,
 };
 
 /** Never throws. @returns {Promise<{ok:true,result:any}|{ok:false,error:string,code:string}>} */

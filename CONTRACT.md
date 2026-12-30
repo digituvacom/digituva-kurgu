@@ -11,7 +11,7 @@ Runs on Windows: use path.join, spawn with args array (never shell strings), han
 ws://127.0.0.1:47827 bound to 127.0.0.1 only. First message from panel: {"type":"hello","token":TOKEN,"version":"1.0.0","host":"27.x"}; wrong/missing token -> close. TOKEN is made per computer by the server in <home>/DigituvaKurgu/baglanti-anahtari.txt; the panel reads that file. It never ships in a package.
 Server->panel {"id":n,"cmd":"name","args":{}}; panel->server {"id":n,"ok":true,"result":{}} or {"id":n,"ok":false,"error":"Turkish msg","code":"..."}.
 Server->panel events (no id): {"type":"progress","job":"..","pct":0-100,"text":".."}, {"type":"warnings","items":[{time,severity:"elle"|"bilgi",text}]}.
-Panel->server events: {"type":"request","action":"cancel"} . Panel auto-reconnects every 3s.
+Panel->server events: {"type":"request","action":"cancel"} ; {"type":"request","action":"template","key":K,"kind":"title"|"overlay","id":..,"text","subtitle","color","duration","width","height","fps"}, answered by {"type":"template","key":K,"state":"drawing"|"ready"|"failed","pct","path","duration","name","error"}. Template files always have alpha, so they work when dropped by hand. Panel auto-reconnects every 3s.
 
 ## Panel commands (times in seconds, tracks 0-based)
 - ping -> {version, projectName, sequenceName}
@@ -28,6 +28,8 @@ Panel->server events: {"type":"request","action":"cancel"} . Panel auto-reconnec
 - set_volume {items:[{track,start,db,keyframes?}]}; mute_track {track,muted,kind}
 - trim {track,start,newIn?,newOut?,newStart?,newEnd?}; move {track,start,to}; remove {items[{kind,track,start}],ripple}; split {track,at}
 - add_markers {items:[{time,name,comment,color:"red"|..,duration?}]}; clear_markers {onlyOurs}
+- template_target {sequence?} -> {sequence,width,height,fps,playhead}; insert_template {path,start,duration,name?,bin?} -> {track,start,end}: lowest free picture track from V2 up
+- selected_clips -> {items:[{track,start,end}]}; apply_motion {id}: panel/motions.js preset on the clips selected in Premiere
 - export_frame {time,path,width,height} -> {path}
 - export_sequence {path,preset,mode:"ame"|"now"}; set_playhead {time}; save_project
 Every mutation is one undoable transaction. Errors never crash the panel.

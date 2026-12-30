@@ -77,5 +77,33 @@ body { background-color: var(--ground); color: var(--ink); }
 .button.off { opacity: 0.55; cursor: default; }
 .last { border-top: 1px solid var(--line); padding-top: 14px; }
 
+.tabs { display: flex; flex-direction: row; flex-wrap: wrap; margin-top: 8px; }
+.tab { padding: 4px 8px; margin: 0 4px 4px 0; border-radius: 4px; color: var(--soft); cursor: pointer; }
+.tab:hover { background-color: var(--hover); }
+.tab.on { background-color: var(--raised); color: var(--ink); font-weight: 700; }
+.field { width: 100%; box-sizing: border-box; margin: 6px 0 0 0; padding: 5px 8px; font-size: 12px; color: var(--ink); background-color: var(--raised); border: 1px solid var(--line); border-radius: 4px; }
+.choice-row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.choice-label { width: 46px; flex-shrink: 0; color: var(--soft); }
+.choice { padding: 2px 8px; margin-right: 4px; border: 1px solid var(--line); border-radius: 10px; color: var(--soft); cursor: pointer; }
+.choice.on { border-color: var(--link); color: var(--ink); }
+.choice.swatch { width: 18px; height: 18px; padding: 0; border-width: 2px; }
+.note.failed { color: var(--alarm); }
+.card-group { margin-top: 10px; color: var(--soft); font-weight: 700; }
+.card-row { display: flex; flex-direction: row; flex-wrap: wrap; }
+.card { width: 128px; margin: 6px 8px 4px 0; border: 1px solid var(--line); border-radius: 5px; background-color: var(--raised); overflow: hidden; }
+.card:hover { border-color: var(--soft); }
+.card.can-drag { border-color: var(--good); }
+.card-hit { cursor: pointer; }
+.thumb { position: relative; width: 128px; height: 72px; overflow: hidden; background-color: var(--rail); }
+.strip-img { position: absolute; top: 0; left: 0; height: 72px; }
+.card-name { padding: 4px 6px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-foot { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 0 6px 4px 6px; }
+.card-state { color: var(--link); font-size: 11px; cursor: pointer; }
+.card-state.ready { color: var(--good); }
+.card-state.plain { color: var(--soft); cursor: default; }
+.star { width: 18px; text-align: center; color: var(--soft); font-size: 14px; cursor: pointer; }
+.star.on { color: var(--link); }
+
+.tab:focus, .choice:focus, .card-hit:focus, .card-state:focus, .star:focus,
 .button:focus, .fold:focus, .box-hit:focus, .fix-go:focus, .example:focus { outline: 1px solid var(--link); }
 .hidden { display: none; }

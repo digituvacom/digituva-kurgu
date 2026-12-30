@@ -1,5 +1,5 @@
 """Renders the real panel in Chromium with a stub host. Usage: render.py OUTDIR"""
-import http.server, functools, pathlib, sys, threading
+import http.server, functools, os, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
@@ -15,7 +15,10 @@ STUB = """
     if (id === 'premierepro') return {};
     if (id === 'uxp') return { host: { version: '27.0.0' } };
     const name = id.replace('./', '');
-    if (name === 'commands.js') return { VERSION: '1.0.0', hostInfo: () => ({ version: '27.0.0' }), run: async (cmd, args) => { played.push([cmd, args]); return { ok: true, result: { panel: '1.0.0' } }; } };
+    const answers = { template_target: { sequence: 's', width: 1920, height: 1080, fps: 25, playhead: 7 }, insert_template: { track: 1, start: 7, end: 12 }, selected_clips: { items: [{ track: 0, start: 1, end: 5 }] },
+      apply_motion: { results: [{ ok: true }] }, set_color: { results: [{ ok: true }] }, add_transitions: { results: [{ ok: true }] } };
+    if (name === 'commands.js') return { VERSION: '1.0.0', hostInfo: () => ({ version: window.hostVersion || '27.0.0' }), run: async (cmd, args) => { played.push([cmd, args]); if (window.refuse) return { ok: false, error: window.refuse }; return { ok: true, result: answers[cmd] || { panel: '1.0.0' } }; } };
+    if (name === 'token.js') return { loadToken: () => 'k'.repeat(48) };
     if (cache[name]) return cache[name].exports;
     const module = cache[name] = { exports: {} };
     const x = new XMLHttpRequest(); x.open('GET', '/' + name, false); x.send();
@@ -40,12 +43,50 @@ def go(page, name, theme="dark", offline=False, w=320, h=640):
     page.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html"); page.wait_for_timeout(400)
 def msg(page, m): page.evaluate("m => sock.onmessage({data: JSON.stringify(m)})", m)
 def check(page, w):
-    over = page.evaluate("() => [...document.querySelectorAll('.panel *')].filter(e => e.offsetParent && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className)")
+    over = page.evaluate("() => [...document.querySelectorAll('.panel *')].filter(e => e.offsetParent && e.className !== 'strip-img' && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className)")
     assert not over, over
     wide = page.evaluate("() => [...document.querySelectorAll('.fix-text,.recent-text,.job-text')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)")
     assert not wide, wide
+DROP = """i => { const d = new DataTransfer(), e = new DragEvent('dragstart', { dataTransfer: d, cancelable: true, bubbles: true }); document.querySelectorAll('.card-hit')[i].dispatchEvent(e); return [e.defaultPrevented, d.getData('text/plain')]; }"""
+FILE = "C:\\Users\\PC\\DigituvaKurgu\\sablonlar\\İpek İmza.mov"
+def library(b, theme, w, host="27.0.0"):
+    """Cards: search, favourites, drawing, dragging and one-click adding."""
+    import json
+    errors = []; page = b.new_context(device_scale_factor=2).new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script(f"window.hostVersion='{host}'"); go(page, "x", theme, w=w, h=900); tag = f"{theme}-{w}-{host[:2]}"
+    sent = lambda: page.evaluate("sock.sent.filter(m => m.action === 'template')")
+    tab = lambda name: page.click(f".tab:text-is('{name}')")
+    page.click(".card-hit >> nth=0"); page.wait_for_timeout(30); assert "yazınızı girin" in page.inner_text(".note.failed"); assert not sent()
+    page.fill(".field >> nth=1", "Livanur"); page.fill(".field >> nth=2", "Kına Gecesi"); page.wait_for_timeout(300)
+    check(page, w); page.screenshot(path=out / f"lib-yazi-{tag}.png")
+    page.click(".card-state >> nth=0"); page.wait_for_timeout(30); [ask] = sent(); assert (ask["text"], ask["kind"], ask["width"], ask["fps"]) == ("Livanur", "title", 1920, 25)
+    page.click(".card-state >> nth=0"); page.wait_for_timeout(30); assert len(sent()) == 1  # not asked twice
+    assert page.evaluate(DROP, 0) == [True, ""]
+    msg(page, {"type": "template", "key": ask["key"], "state": "drawing", "pct": 45}); assert page.inner_text(".card-state >> nth=0") == "%45"
+    msg(page, {"type": "template", "key": ask["key"], "state": "ready", "path": FILE, "name": "İpek İmza - Livanur", "duration": 5}); page.wait_for_timeout(50)
+    if host.startswith("27"):
+        assert page.inner_text(".card-state >> nth=0") == "Sürükleyin"; stopped, data = page.evaluate(DROP, 0); assert not stopped
+        assert json.loads(data)["items"][0]["uri"] == "file:///C:/Users/PC/DigituvaKurgu/sablonlar/%C4%B0pek%20%C4%B0mza.mov"
+        assert not any(c[0] == "import_files" for c in page.evaluate("played"))
+    else:
+        assert page.inner_text(".card-state >> nth=0") == "Klasörde hazır"; assert ["import_files", {"paths": [FILE], "bin": "Digituva Kurgu/Şablonlar"}] in page.evaluate("played")
+        assert page.evaluate(DROP, 0) == [True, ""]
+    page.click(".card-hit >> nth=0"); page.wait_for_timeout(50); assert page.evaluate("played.at(-1)")[0] == "insert_template"; assert page.evaluate("played.at(-1)")[1]["start"] == 7; assert "V2 parçasına eklendi" in page.inner_text("#libraryBody")
+    page.click(".choice.swatch >> nth=1"); assert page.inner_text(".card-state >> nth=0") == "Hazırla"  # other colour, other file
+    page.click(".card-state >> nth=1"); page.wait_for_timeout(30); msg(page, {"type": "template", "key": sent()[-1]["key"], "state": "failed", "error": "Disk dolu"}); page.wait_for_timeout(30); assert "Disk dolu" in page.inner_text(".note.failed")
+    page.click(".star >> nth=2"); tab("Efekt"); page.wait_for_timeout(200); check(page, w); page.screenshot(path=out / f"lib-efekt-{tag}.png")
+    tab("Hareket"); page.hover(".card-hit >> nth=0"); page.wait_for_timeout(400); assert page.evaluate("document.querySelector('.strip-img').style.left") != "0px"
+    page.click(".card-hit >> nth=0"); page.wait_for_timeout(30); assert page.evaluate("played.at(-1)") == ["apply_motion", {"id": "yavas-yakinlas"}]; page.screenshot(path=out / f"lib-hareket-{tag}.png")
+    page.evaluate("window.refuse = 'Önce bir klip seçin.'"); page.click(".card-hit >> nth=1"); page.wait_for_timeout(30); assert "klip seçin" in page.inner_text(".note.failed"); page.evaluate("window.refuse = ''")
+    tab("Geçiş"); page.click(".choice:text-is('Klibin sonuna')"); page.click(".card-hit >> nth=2"); page.wait_for_timeout(30); assert page.evaluate("played.at(-1)") == ["add_transitions", {"items": [{"track": 0, "start": 1, "edge": "end", "type": "dip_black", "duration": 1}]}]
+    tab("Renk"); page.wait_for_timeout(200); page.fill(".field >> nth=0", "KINA"); assert page.locator(".card").count() >= 1 and "Kına Gecesi" in page.inner_text(".card-name >> nth=0")
+    page.click(".card-hit >> nth=0"); page.wait_for_timeout(30); assert page.evaluate("played.at(-1)")[0] == "set_color"; page.fill(".field >> nth=0", ""); page.wait_for_timeout(200); check(page, w); page.screenshot(path=out / f"lib-renk-{tag}.png")
+    page.fill(".field >> nth=0", "zzz"); assert "bulunamadı" in page.inner_text("#libraryBody"); tab("Yazı"); page.fill(".field >> nth=0", ""); assert "Favoriler" in page.inner_text(".card-group >> nth=0")
+    page.click(".card-state >> nth=3"); page.wait_for_timeout(30); page.evaluate("sock.onclose({code: 1006})"); page.wait_for_timeout(30); assert "bağlantısı koptu" in page.inner_text(".note.failed")
+    assert not errors, errors
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    for theme, w, host in (("dark", 320, "27.0.0"), ("light", 420, "25.6.6"), ("dark", 760, "25.6.6")): library(b, theme, w, host)
     for w in (320, 420):
         for theme in ("dark", "light"):
             errors = []

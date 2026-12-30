@@ -42,7 +42,7 @@ function wedding(options, files) {
 const spans = (track) => track.items.slice().sort((x, y) => x.start - y.start).map((i) => [i.start / T, i.end / T, i.in / T]);
 
 test("ping works with and without a project", async () => {
-  assert.deepEqual(await wedding().ok("ping"), { version: "1.2.1", host: "27.0.0", projectName: "Düğün.prproj", sequenceName: "Kurgu" });
+  assert.deepEqual(await wedding().ok("ping"), { version: "1.3.0", host: "27.0.0", projectName: "Düğün.prproj", sequenceName: "Kurgu" });
   const none = setup({ noProject: true });
   assert.equal((await none.ok("ping")).projectName, null);
   await none.bad("project_info", {}, "NO_PROJECT");
@@ -398,10 +398,70 @@ test("the mock itself is strict", async () => {
   assert.throws(() => project.lockedAccess(() => it.createMoveAction(5)), /expected TickTime/);
 });
 
+test("library: files go to the playhead on a free track, nothing is overwritten", async () => {
+  const s = wedding();
+  s.host.put(s.seq, "video", 0, s.m.a, 0, 20, 0);
+  s.host.put(s.seq, "video", 1, s.m.b, 4, 9, 0);
+  s.seq.playhead = 6 * T;
+  const file = "C:\\Users\\Çağrı\\DigituvaKurgu\\sablonlar\\İpek İmza - Elif.mov";
+  s.host.project.disk.set(file, { duration: 5, video: 1 });
+  const spot = await s.ok("template_target");
+  assert.deepEqual([spot.playhead, spot.width, spot.fps], [6, s.seq.width, 25]);
+  const first = await s.ok("insert_template", { path: file, start: 6, duration: 5, bin: "Digituva Kurgu/Şablonlar" });
+  assert.deepEqual([first.track, first.start, first.end], [2, 6, 11]);
+  const second = await s.ok("insert_template", { path: file, start: 8, duration: 5, bin: "Digituva Kurgu/Şablonlar" });
+  assert.equal(second.track, 3); // a new track was opened
+  assert.equal((await s.ok("insert_template", { path: file, start: 15, duration: 5 })).track, 1);
+  assert.deepEqual(spans(s.seq.video[0]), [[0, 20, 0]]);
+  assert.deepEqual(spans(s.seq.video[1]), [[4, 9, 0], [15, 20, 0]]);
+  await s.bad("insert_template", { path: "C:\\yok.mov", start: 0, duration: 5 }, "IMPORT_FAILED");
+});
+
+test("library: movements work on the selected clips, around their own size", async () => {
+  const s = wedding(), { MOTIONS } = require("../motions.js");
+  s.host.put(s.seq, "video", 0, s.m.a, 0, 4, 10); s.host.put(s.seq, "video", 0, s.m.b, 4, 4.2, 5);
+  await s.bad("apply_motion", { id: "yavas-yakinlas" }, "NO_SELECTION");
+  await s.bad("selected_clips", {}, "NO_SELECTION");
+  const [long, short] = s.seq.video[0].items;
+  await s.ok("set_transform", { items: [{ track: 0, start: 0, scale: 50, position: [0.4, 0.5] }] });
+  long.selected = short.selected = true;
+  assert.deepEqual((await s.ok("selected_clips")).items, [{ track: 0, start: 0, end: 4 }, { track: 0, start: 4, end: 4.2 }]);
+  await s.bad("apply_motion", { id: "yok" }, "UNKNOWN_MOTION");
+  const r = await s.ok("apply_motion", { id: "yavas-yakinlas" });
+  assert.deepEqual(r.results.map((x) => x.ok), [true, true], JSON.stringify(r));
+  const scale = long.components.find((c) => /Motion/.test(c.matchName)).params.find((p) => p.name === "Scale");
+  assert.deepEqual(scale.keys.map((k) => [Math.round(k.at / T * 100) / 100, k.v]), [[10, 50], [13.96, 57]]);
+  for (const m of MOTIONS) {
+    const again = wedding(); again.host.put(again.seq, "video", 0, again.m.a, 0, 4, 10); again.host.put(again.seq, "video", 0, again.m.b, 4, 4.2, 5);
+    for (const i of again.seq.video[0].items) i.selected = true;
+    const done = await again.ok("apply_motion", { id: m.id });
+    assert.deepEqual(done.results.map((x) => x.error || x.ok), [true, true], m.id);
+  }
+});
+
+test("transitions Premiere 25.6 cannot list are not reported as a failure", async () => {
+  const s = wedding({ nullTransitions: true });
+  s.host.put(s.seq, "video", 0, s.m.a, 0, 4, 10); s.host.put(s.seq, "video", 0, s.m.b, 4, 8, 5);
+  const [r] = (await s.ok("add_transitions", { items: [{ track: 0, start: 4, edge: "start", type: "cross_dissolve", duration: 1 }] })).results;
+  assert.equal(r.ok, true, r.error); assert.match(r.warning, /gözle/);
+});
+
+test("library catalog, previews and drag payload", () => {
+  const fs = require("node:fs"), catalog = require("../library/catalog.js"), { MOTIONS } = require("../motions.js");
+  const { TABS, canDrag, dragPayload, weaken, fold } = require("../library.js");
+  assert.deepEqual(catalog.motions.map((m) => m.id), MOTIONS.map((m) => m.id), "run media/scripts/library.mjs");
+  for (const tab of TABS) { assert.ok(tab.items.length); assert.equal(new Set(tab.items.map((i) => i.id)).size, tab.items.length); for (const item of tab.items) assert.ok(fs.statSync(path.join(ROOT, "library", `${tab.image(item)}.jpg`)).size > 500, item.id); }
+  assert.deepEqual(["25.6.6", "26.5.0", "27.0.0", "28.1", "?"].map(canDrag), [false, false, true, true, false]);
+  const { version, items: [item] } = JSON.parse(dragPayload({ name: "Neon", path: "C:\\Users\\Çağrı K\\a#1 100%.mov" }));
+  assert.deepEqual([version, item.name, item.content_type, item.uri], ["1.0.0", "a#1 100%.mov", "video/quicktime", "file:///C:/Users/%C3%87a%C4%9Fr%C4%B1%20K/a%231%20100%25.mov"]);
+  assert.deepEqual(weaken({ exposure: 1, saturation: 80 }, 0.5), { exposure: 0.5, saturation: 90 });
+  assert.equal(fold("GÜL Işık İpek"), "gul isik ipek");
+});
+
 test("every contract command exists, manifest and icons are complete", () => {
   const fs = require("node:fs");
   const { api } = setup();
-  const contract = "ping project_info import_files create_sequence place_clips timeline_info set_color set_transform set_blend add_transitions add_effect list_effects dump_effect_params set_volume mute_track trim move remove split add_markers clear_markers export_frame export_sequence set_playhead save_project";
+  const contract = "ping project_info import_files create_sequence place_clips timeline_info set_color set_transform set_blend add_transitions add_effect list_effects dump_effect_params set_volume mute_track trim move remove split add_markers clear_markers export_frame export_sequence set_playhead save_project template_target insert_template selected_clips apply_motion";
   for (const name of contract.split(" ")) assert.equal(typeof api.commands[name], "function", name);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   assert.deepEqual([manifest.manifestVersion, manifest.host.minVersion, manifest.version], [5, "25.6.0", api.VERSION]);

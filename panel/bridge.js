@@ -126,6 +126,8 @@ class Bridge {
     try { socket.send(JSON.stringify(message)); return true; } catch (_) { return false; }
   }
   cancel() { return this.send({ type: "request", action: "cancel" }); }
+  /** Asks the Claude side to draw a library file; the answers are "template" events. */
+  template(request) { return this.send({ ...request, type: "request", action: "template" }); }
 }
 
 module.exports = { Bridge, URL };

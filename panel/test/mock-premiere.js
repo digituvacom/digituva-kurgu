@@ -223,7 +223,7 @@ function createPremiere(options = {}) {
     const target = {
       getStartTime: get("start"), getEndTime: get("end"), getInPoint: get("in"), getOutPoint: get("out"), getDuration: () => tick(it.end - it.start),
       getName: () => it.name, getSpeed: () => it.speed, isSpeedReversed: () => 0, getProjectItem: () => it.media.asItem, getComponentChain: () => chain(it),
-      getTrackIndex: () => it.track.items && it.seq[it.kind].indexOf(it.track), isDisabled: () => false,
+      getIsSelected: () => !!it.selected, getTrackIndex: () => it.track.items && it.seq[it.kind].indexOf(it.track), isDisabled: () => false,
       createSetStartAction: change((v) => head(v - it.start)), createSetInPointAction: change((v) => head(v - it.in)),
       createSetEndAction: change((v) => tail(v - it.end)), createSetOutPointAction: change((v) => tail(v - it.out)),
       createMoveAction: change((d) => { it.start += d; it.end += d; }),
@@ -247,7 +247,7 @@ function createPremiere(options = {}) {
       id: ++ids, name: kind, getIndex: () => seq[kind].indexOf(track), isMuted: () => track.muted, setMute: (m) => { track.muted = m; return true; },
       getTrackItems(type) {
         if (type === ENUMS.TrackItemType.CLIP) return track.items.map((i) => i.api);
-        if (type === ENUMS.TrackItemType.TRANSITION) return track.transitions.map((x) => wrap("VideoClipTrackItem", { getStartTime: () => tick(x.start), getEndTime: () => tick(x.end) }));
+        if (type === ENUMS.TrackItemType.TRANSITION) return track.transitions.map((x) => opt.nullTransitions ? null : wrap("VideoClipTrackItem", { getStartTime: () => tick(x.start), getEndTime: () => tick(x.end) }));
         throw new Error("bad TrackItemType");
       },
     });

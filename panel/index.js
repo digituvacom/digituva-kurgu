@@ -1,6 +1,7 @@
 "use strict";
 const { run, VERSION, hostInfo } = require("./commands.js");
 const { Bridge } = require("./bridge.js");
+const { Library } = require("./library.js");
 const { breakable, describeCommand, clock, pad } = require("./describe.js");
 
 const EXAMPLES = [
@@ -42,6 +43,8 @@ function control(element, role, label) {
 }
 
 // ---------------------------------------------------------------- connection
+/** @type {any} */
+let library = null;
 let connected = false;
 const bridge = new Bridge({
   version: VERSION, host: hostInfo().version, run,
@@ -52,10 +55,12 @@ const bridge = new Bridge({
     $("lamp").className = `lamp ${lamp}`;
     $("hint").textContent = hint;
     show($("hint"), !!hint);
+    if (library) library.setConnected(connected);
     if (!connected && job && !job.finished) endJob("Bağlantı koptu, iş durdu");
   },
   onEvent(event) {
     if (event.type === "progress") setProgress(event);
+    if (event.type === "template" && library) library.onEvent(event);
     if (event.type === "warnings") setFixes(event.items, event.sequence);
   },
   onCommand({ cmd, args, reply }) {
@@ -253,6 +258,8 @@ function followTheme() {
 }
 
 followTheme();
+library = new Library({ bridge, host: hostInfo().version, root: $("libraryBody"), make, control, onPress, report: addRecent });
+fold("library", true);
 loadFixes();
 fold("recent", true);
 fold("help", !received);

@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM"], "types": [], "skipLibCheck": true,
     "paths": { "@adobe/premierepro": ["./types/premierepro.d.ts"] }
   },
-  "files": ["types/globals.d.ts", "../index.js", "../commands.js", "../place.js", "../host.js", "../names.js", "../bridge.js", "../describe.js", "../token.js"]
+  "files": ["types/globals.d.ts", "../index.js", "../commands.js", "../place.js", "../host.js", "../names.js", "../bridge.js", "../describe.js", "../token.js", "../motions.js", "../library.js"]
 }

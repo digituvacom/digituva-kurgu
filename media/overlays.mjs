@@ -2,7 +2,7 @@
 import { createCanvas } from '@napi-rs/canvas';
 import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
-import { bleed, ffmpegBin, openEncoder } from './lib/encode.mjs';
+import { bleed, ffmpegBin, lightToAlpha, openEncoder } from './lib/encode.mjs';
 import { heartPath } from './lib/ornament.mjs';
 import { clamp, css, ease, lerp, mix, rng } from './lib/util.mjs';
 
@@ -105,15 +105,15 @@ export function createOverlay({ id, width = 1920, height = 1080, fps = 25, durat
 }
 function run(bin, args) { return new Promise((res, rej) => { const p = spawn(bin, args, { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true }); let e = ''; p.stderr.on('data', d => { e = (e + d).slice(-2000); }); p.on('error', x => rej(new Error(`ffmpeg başlatılamadı: ${x.message}`))); p.on('close', c => c === 0 ? res() : rej(new Error(`ffmpeg hata verdi (${c}): ${e.trim()}`))); }); }
 
-/** screen overlays: ProRes 422 on black; normal overlays: ProRes 4444 with straight alpha. Clips over 20 s are looped by stream copy. */
-export async function renderOverlay({ id, duration = 10, width, height, fps, seed = 1, outPath, ffmpegPath, onProgress } = {}) {
+/** screen overlays: ProRes 422 on black; normal overlays: ProRes 4444 with straight alpha. transparent: true turns screen overlays into alpha clips too (no blend mode needed). Clips over 20 s are looped by stream copy. */
+export async function renderOverlay({ id, duration = 10, width, height, fps, seed = 1, transparent = false, outPath, ffmpegPath, onProgress } = {}) {
   if (!outPath) throw new Error('Çıktı dosyası (outPath) belirtilmedi.');
-  const o = createOverlay({ id, duration, width, height, fps, seed }), alpha = o.blend !== 'screen', n = o.still ? Math.min(o.totalFrames, Math.round(o.fps)) : o.frames, looped = o.totalFrames > n, target = looped ? outPath.replace(/(\.[^.\\/]+)?$/, '.dongu.mov') : outPath;
+  const o = createOverlay({ id, duration, width, height, fps, seed }), light = o.blend === 'screen', alpha = !light || transparent, n = o.still ? Math.min(o.totalFrames, Math.round(o.fps)) : o.frames, looped = o.totalFrames > n, target = looped ? outPath.replace(/(\.[^.\\/]+)?$/, '.dongu.mov') : outPath;
   const enc = openEncoder({ ffmpegPath, outPath: target, width: o.width, height: o.height, fps: o.fps, alpha, light: o.light }); let pending = Promise.resolve(), still = null;
   try {
     for (let i = 0; i < n; i++) {
       const t = o.loop ? i / o.fps : n < 2 ? 0 : i / (n - 1) * o.period; // non-looping overlays end exactly on their last pose
-      const c = o.still && still ? null : o.paint(t), d = c ? c.getContext('2d').getImageData(0, 0, o.width, o.height).data : still; if (c && alpha) bleed(d, o.width, o.height); if (o.still) still = d;
+      const c = o.still && still ? null : o.paint(t), d = c ? c.getContext('2d').getImageData(0, 0, o.width, o.height).data  : still; if (c && alpha && light) lightToAlpha(d); if (c && alpha) bleed(d, o.width, o.height); if (o.still) still = d;
       await pending; pending = enc.write(d); pending.catch(() => {});
       if (onProgress && (i % 5 === 4 || i === n - 1)) onProgress(Math.round((i + 1) / n * (looped ? 95 : 100)));
       await new Promise(r => setImmediate(r));
@@ -121,7 +121,7 @@ export async function renderOverlay({ id, duration = 10, width, height, fps, see
     await pending; await enc.finish();
   } catch (err) { await enc.abort(); throw err; }
   if (looped) { try { await run(ffmpegBin(ffmpegPath), ['-hide_banner', '-loglevel', 'error', '-y', '-stream_loop', '-1', '-i', target, '-frames:v', String(o.totalFrames), '-c', 'copy', '-movflags', '+write_colr', outPath]); } finally { rmSync(target, { force: true }); } onProgress?.(100); }
-  return { path: outPath, blend: o.blend, duration: o.totalFrames / o.fps, width: o.width, height: o.height, hasAlpha: alpha };
+  return { path: outPath, blend: alpha ? 'normal' : o.blend, duration: o.totalFrames / o.fps, width: o.width, height: o.height, hasAlpha: alpha };
 }
 /** PNG buffer of one frame (black background for screen overlays). */
 export function previewOverlay(args = {}, { time } = {}) { const o = createOverlay(args); return o.paint(clamp(time ?? o.period * .5, 0, o.period)).toBuffer('image/png'); }

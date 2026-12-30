@@ -51,6 +51,19 @@ export function bleed(data, w, h) {
   return data;
 }
 
+/**
+ * Light on black -> the same light with straight alpha, so it can be dropped on a track without a blend mode.
+ * alpha = brightest channel; "normal" over the picture then gives light + (1 - alpha) * picture, very close to screen.
+ */
+export function lightToAlpha(data) {
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2], a = r > g ? (r > b ? r : b) : g > b ? g : b;
+    if (a > 0 && a < 255) { const k = 255 / a; data[i] = r * k + .5; data[i + 1] = g * k + .5; data[i + 2] = b * k + .5; }
+    data[i + 3] = a;
+  }
+  return data;
+}
+
 /** Opens a ProRes encoder. write(buf) resolves when the pipe can take more; finish() resolves when the file is closed. */
 export function openEncoder({ ffmpegPath, outPath, width, height, fps, alpha = true, light = false }) {
   mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
