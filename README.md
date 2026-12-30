@@ -1,4 +1,4 @@
-# Digituva Kurgu 1.2.1 (deneme sürümü)
+# Digituva Kurgu 1.3.0 (deneme sürümü)
 
 
 **Kurulum:** `DigituvaKurgu-Setup.exe` dosyasını indir, Premiere Pro'yu ve Claude'u kapat, Setup'ı aç ve adımları izle. Dosya dijital imzalı olmadığı için Windows uyarı verebilir: Ek bilgi > Yine de çalıştır.
