@@ -50,7 +50,7 @@ async function createSequence(args) {
     if ((await settings.setVideoFrameRect(rect)) === false) fail("SETTINGS_REJECTED", `Premiere ${rect.width}x${rect.height} boyutunu kabul etmedi.`);
     changed = true;
   }
-  if (changed) H.commit(project, "Sekans ayarları", () => [sequence.createSetSettingsAction(settings)]);
+  if (changed) await H.commitOne(project, "Sekans ayarları", () => [sequence.createSetSettingsAction(settings)]);
   await project.setActiveSequence(sequence);
 
   // Report what Premiere really stored, not what was asked for.
@@ -124,7 +124,7 @@ async function ensureTracks(timeline, needVideo, needAudio, sources, parking) {
           // be read as either index; the second is tried only if the first did nothing.
           for (const index of [before, before + 1]) {
             const v = kind === "video" ? index : 0, a = kind === "audio" ? index : 0;
-            H.commit(timeline.project, "Parça ekle", () => [
+            await H.commitOne(timeline.project, "Parça ekle", () => [
               timeline.editor.createInsertProjectItemAction(source.item, tickTime(parking), v, a, true),
             ]);
             parked = true;
@@ -237,14 +237,14 @@ async function placeClips(args) {
   const known = new Set((await timeline.allItems("audio")).map((e) => `${e.track}:${e.start}:${e.end}`));
   for (const round of makeRounds(plan)) {
     try {
-      undoSteps += H.commitMany(project, "Klip aralıkları", round.map((p) => markJob(p, 0)));
+      undoSteps += await H.commitMany(project, "Klip aralıkları", round.map((p) => markJob(p, 0)));
       // Some builds floor a mark on an exact frame boundary to the frame before.
       const early = [];
       for (const p of round) if (!p.error && await markedEarly(p, tpf)) early.push(p);
-      if (early.length) undoSteps += H.commitMany(project, "Klip aralıkları", early.map((p) => markJob(p, (p.source.frame || tpf) / 4)));
+      if (early.length) undoSteps += await H.commitMany(project, "Klip aralıkları", early.map((p) => markJob(p, (p.source.frame || tpf) / 4)));
       const ready = round.filter((p) => !p.error);
       const jobs = ready.map((p) => ({ p, error: null, build: () => [timeline.editor.createOverwriteItemAction(p.item, tickTime(p.from), p.laneVideo, p.laneAudio)] }));
-      undoSteps += H.commitMany(project, "Klipleri yerleştir", jobs);
+      undoSteps += await H.commitMany(project, "Klipleri yerleştir", jobs);
       for (const job of jobs) if (job.error) job.p.error = job.error;
     } catch (error) {
       for (const p of round) p.error = p.error || error;
@@ -252,11 +252,11 @@ async function placeClips(args) {
   }
   // 4. Put the user's own marks back, whatever happened above.
   const restore = [...sources.values()].filter((s) => plan.some((p) => p.source === s)).map((s) => restoreJob(s, 0));
-  undoSteps += H.commitMany(project, "Klip işaretlerini geri yükle", restore);
+  undoSteps += await H.commitMany(project, "Klip işaretlerini geri yükle", restore);
   // The same flooring as above would move the user's marks a frame earlier on every call.
   const drifted = [];
   for (const job of restore) if (!job.error && !(await marksBack(job.source, tpf))) drifted.push(restoreJob(job.source, (job.source.frame || tpf) / 4));
-  undoSteps += H.commitMany(project, "Klip işaretlerini geri yükle", drifted);
+  undoSteps += await H.commitMany(project, "Klip işaretlerini geri yükle", drifted);
   for (const job of drifted) if (!job.error && !(await marksBack(job.source, tpf))) job.error = new Error("marks");
   const warnings = [...restore, ...drifted].some((r) => r.error) ? ["Bazı kaynak kliplerin giriş/çıkış işaretleri eski haline döndürülemedi."] : [];
 
@@ -311,9 +311,9 @@ async function placeClips(args) {
     }
     if (p.silent) result.warning = "Bu klibin sesi yok; yalnız görüntüsü kondu.";
     result.ok = true;
-    if (typeof p.name === "string" && p.name.trim()) renames.push({ result, error: null, build: () => [entry.item.createSetNameAction(p.name.trim())] });
+    if (typeof p.name === "string" && p.name.trim()) renames.push({ result, error: null, renew: () => timeline.renew(entry), build: () => [entry.item.createSetNameAction(p.name.trim())] });
   }
-  undoSteps += H.commitMany(project, "Klip adları", renames);
+  undoSteps += await H.commitMany(project, "Klip adları", renames);
   for (const r of renames) if (r.error) r.result.warning = "Klibin adı değiştirilemedi.";
   return finish(undoSteps, warnings);
 
@@ -338,7 +338,7 @@ async function closeFrameGaps(timeline, plan) {
         if (!entry || Math.abs(entry.end - p.to) < 2 || Math.abs(entry.end - p.to) > Math.max(timeline.tpf, p.source.frame) + 1) continue;
         if (H.normPath(await H.mediaPathOf(entry.item)) !== H.normPath(p.source.path)) continue;
         if (row.some((e) => e.item !== entry.item && e.start >= entry.start && e.start < p.to - 1)) continue;
-        jobs.push({ error: null, build: () => [entry.item.createSetEndAction(tickTime(p.to))] });
+        jobs.push({ error: null, renew: () => timeline.renew(entry), build: () => [entry.item.createSetEndAction(tickTime(p.to))] });
       }
     }
   }
@@ -389,7 +389,7 @@ async function assertFree(timeline, p, parking) {
 /** How many audio tracks the source fills, measured on a copy parked past the end. */
 async function audioTracksOf(timeline, source, parking) {
   try {
-    H.commit(timeline.project, "Ses kanallarını say", () => [timeline.editor.createOverwriteItemAction(source.item, tickTime(parking), 0, 0)]);
+    await H.commitOne(timeline.project, "Ses kanallarını say", () => [timeline.editor.createOverwriteItemAction(source.item, tickTime(parking), 0, 0)]);
     timeline.refresh();
     return new Set((await timeline.allItems("audio")).filter((e) => e.start >= parking - 1).map((e) => e.track)).size;
   } finally { await clearParking(timeline, parking); }

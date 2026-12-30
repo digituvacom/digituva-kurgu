@@ -3,6 +3,8 @@
 // Titles and effects are files drawn by the Claude side on request; movements, transitions and colours are
 // written straight onto the clips selected in Premiere.
 const catalog = require("./library/catalog.js");
+const { fxFits } = require("./fx.js");
+const { bare } = require("./names.js");
 
 const BIN = "Digituva Kurgu/Şablonlar";
 const STORE = "digituva.kurgu.sablonlar";
@@ -14,10 +16,11 @@ const FRAME_MS = 180;
 const PLAYS = 2; // a preview stops by itself, also when Premiere swallows the "mouse left" event
 const TABS = [
   { id: "titles", name: "Yazı", kind: "title", image: (c) => c.id, items: catalog.titles },
-  { id: "overlays", name: "Efekt", kind: "overlay", image: (c) => c.id, items: catalog.overlays },
+  { id: "fx", name: "Efekt", kind: "fx", image: (c) => `efekt-${c.id}`, items: catalog.fx },
   { id: "motions", name: "Hareket", kind: "motion", image: (c) => `hareket-${c.id}`, items: catalog.motions },
   { id: "transitions", name: "Geçiş", kind: "transition", image: (c) => `gecis-${c.id}`, items: catalog.transitions },
   { id: "looks", name: "Renk", kind: "look", still: true, image: (c) => `renk-${c.id}`, items: catalog.looks },
+  { id: "overlays", name: "Kaplama", kind: "overlay", image: (c) => c.id, items: catalog.overlays },
 ];
 const COLOURS = [["#FFFDF8", "Beyaz"], ["#E8C88F", "Altın"], ["#F2C4C0", "Pudra"], ["#C62839", "Kırmızı"], ["#1B1918", "Siyah"]];
 const NEUTRAL = { saturation: 100 };
@@ -52,7 +55,7 @@ class Library {
     this.tab = TABS[0];
     this.query = "";
     this.text = ""; this.subtitle = ""; this.colour = COLOURS[0][0]; this.seconds = 5; this.effectSeconds = 8;
-    this.edge = "start"; this.strength = 1;
+    this.group = ""; this.edge = "start"; this.strength = 1;
     this.favourites = new Set();
     /** @type {Map<string, any>} drawn or being drawn, by request key */ this.files = new Map();
     /** @type {any[]} cards on screen */ this.cards = [];
@@ -84,7 +87,7 @@ class Library {
     const tabs = make("tabs");
     this.tabButtons = TABS.map((tab) => {
       const button = control(make("tab", tab.name), "tab");
-      onPress(button, () => { if (this.tab === tab) return; this.tab = tab; this.shown = PAGE; this.save(); this.draw(); });
+      onPress(button, () => { if (this.tab === tab) return; this.tab = tab; this.group = ""; this.shown = PAGE; this.save(); this.draw(); });
       tabs.appendChild(button);
       return [tab, button];
     });
@@ -95,6 +98,15 @@ class Library {
     this.message = make("note"); root.appendChild(this.message);
     this.grid = make("cards"); root.appendChild(this.grid);
     this.draw();
+    this.findInstalled();
+  }
+  /** Premiere versions differ in effects and transitions: cards that cannot work here are left out. */
+  async findInstalled() {
+    try {
+      const { video, transitions } = await this.ask("list_effects", {}), effects = new Set(video), cuts = new Set(transitions.map(bare));
+      this.fits = (kind, item) => (kind === "fx" ? !effects.size || fxFits(item.id, (e) => effects.has(e)) : kind !== "transition" || !cuts.size || !/^AE\./.test(item.match) || cuts.has(bare(item.match)));
+      if (this.tab.kind === "fx" || this.tab.kind === "transition") this.drawCards();
+    } catch (_) { /* everything stays visible; a missing effect explains itself when clicked */ }
   }
   field(label, value, onChange) {
     const input = document.createElement("input");
@@ -133,14 +145,18 @@ class Library {
     if (kind === "overlay") settings.appendChild(this.choices("Süre", seconds, this.effectSeconds, (v) => { this.effectSeconds = v; this.refresh(); }));
     if (kind === "transition") settings.appendChild(this.choices("Nereye", [["start", "Klibin başına"], ["end", "Klibin sonuna"]], this.edge, (v) => { this.edge = v; }));
     if (kind === "look") settings.appendChild(this.choices("Güç", [[0.4, "Hafif"], [0.7, "Orta"], [1, "Tam"]], this.strength, (v) => { this.strength = v; }));
+    const groups = [...new Set(this.tab.items.map((i) => i.group).filter(Boolean))];
+    if (groups.length > 1) settings.appendChild(this.choices("Grup", [["", "Hepsi"], ...groups.map((g) => [g, g[0].toLocaleUpperCase("tr") + g.slice(1)])], this.group, (v) => { this.group = v; this.shown = PAGE; this.drawCards(); }));
     this.say(this.guide());
     this.drawCards();
   }
   guide() {
     if (this.tab.kind === "title" || this.tab.kind === "overlay") {
-      return this.dragging ? "Tıklayın: oynatma çubuğuna eklenir. Hazırla'ya basın: kart hazır olunca zaman çizelgesine sürükleyin."
-        : "Tıklayın: oynatma çubuğuna eklenir. Hazırla'ya basın: şablon, proje panelindeki Digituva Kurgu > Şablonlar klasörüne düşer, oradan sürükleyin.";
+      const what = this.tab.kind === "overlay" ? "Kar, yaprak gibi parçacıklar ayrı bir video katmanı olarak eklenir. " : "";
+      return what + (this.dragging ? "Tıklayın: oynatma çubuğuna eklenir. Hazırla'ya basın: kart hazır olunca zaman çizelgesine sürükleyin."
+        : "Tıklayın: oynatma çubuğuna eklenir. Hazırla'ya basın: şablon, proje panelindeki Digituva Kurgu > Şablonlar klasörüne düşer, oradan sürükleyin.");
     }
+    if (this.tab.kind === "fx") return "Önce klibi seçin, sonra karta tıklayın. Efekt klibin kendisine işlenir; Efekt Kontrolleri'nden değiştirebilirsiniz. Beğenmezseniz Ctrl+Z.";
     return "Önce zaman çizelgesinde klibi seçin, sonra karta tıklayın. Beğenmezseniz Ctrl+Z.";
   }
   typed() { this.later("text", () => { this.save(); this.refresh(); if (this.message.className !== "note") this.say(this.guide()); }); }
@@ -151,7 +167,7 @@ class Library {
     this.stopPreview();
     grid.textContent = ""; this.cards = [];
     const starred = (item) => this.favourites.has(`${tab.kind}:${item.id}`);
-    const found = tab.items.filter((item) => { const all = fold(`${item.name} ${item.group || ""} ${item.about || ""}`); return words.every((w) => all.includes(w)); });
+    const found = tab.items.filter((item) => (!this.group || item.group === this.group) && (!this.fits || this.fits(tab.kind, item))).filter((item) => { const all = fold(`${item.name} ${item.group || ""} ${item.about || ""}`); return words.every((w) => all.includes(w)); });
     const ordered = [...found.filter(starred), ...found.filter((i) => !starred(i))], visible = ordered.slice(0, this.shown);
     const groups = new Map();
     for (const item of visible.filter(starred)) groups.set("Favoriler", [...(groups.get("Favoriler") || []), item]);
@@ -319,9 +335,10 @@ class Library {
       const done = await this.ask("insert_template", { sequence: spot.sequence, path: file.path, start: spot.playhead, duration: file.duration, name: file.name.slice(0, 60), bin: BIN });
       return `${item.name} V${done.track + 1} parçasına eklendi`;
     }
+    if (tab.kind === "fx") return this.summary(item.name, await this.ask("apply_fx", { id: item.id }));
     if (tab.kind === "motion") return this.summary(item.name, await this.ask("apply_motion", { id: item.id }));
     if (tab.kind === "look") return this.summary(item.name, await this.ask("apply_to_selection", { params: weaken(item.params, this.strength) }));
-    return this.summary(item.name, await this.ask("apply_to_selection", { transition: item.id, edge: this.edge }));
+    return this.summary(item.name, await this.ask("apply_to_selection", { transition: item.match, edge: this.edge }));
   }
   summary(name, reply) {
     const good = reply.results.filter((r) => r.ok), bad = reply.results.find((r) => !r.ok), warned = good.find((r) => r.warning);

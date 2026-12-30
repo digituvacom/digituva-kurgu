@@ -65,6 +65,7 @@ function kindOf(value, fallback = "video") {
 
 function messageOf(error) {
   if (error instanceof CommandError) return error.message;
+  if (lostObject(error)) return "Premiere şu an meşgul ve işlemi geri çevirdi. Klip değişmedi; birkaç saniye bekleyip yeniden deneyin.";
   return `Premiere işlemi reddetti: ${(error && error.message) || String(error)}`;
 }
 
@@ -85,41 +86,81 @@ function locked(project, fn) {
  * creation failure leaves the project untouched.
  * @param {import("@adobe/premierepro").Project} project
  * @param {string} label @param {() => any[]} build synchronous
+ * @param {boolean} [late] create the actions inside the transaction callback, as Adobe's samples do
  */
-function commit(project, label, build) {
-  const done = locked(project, () => {
+function commit(project, label, build, late = false) {
+  /** @type {any} */ let error = null;
+  const make = () => {
     const actions = build();
-    if (!actions.length) return true;
     for (const action of actions) if (!action) fail("ACTION_REJECTED", `Premiere "${label}" işlemini hazırlayamadı.`);
-    return project.executeTransaction((compound) => {
-      for (const action of actions) {
-        if (compound.addAction(action) === false) fail("ACTION_REJECTED", `Premiere "${label}" işlemini kabul etmedi.`);
-      }
+    return actions;
+  };
+  const done = locked(project, () => {
+    const early = late ? null : make();
+    if (early && !early.length) return true;
+    const ok = project.executeTransaction((compound) => {
+      try {
+        for (const action of early || make()) {
+          if (compound.addAction(action) === false) fail("ACTION_REJECTED", `Premiere "${label}" işlemini kabul etmedi.`);
+        }
+      } catch (e) { error = e; throw e; }
     }, UNDO_PREFIX + label);
+    if (error) throw error;
+    return ok;
   });
   if (!done) fail("TRANSACTION_FAILED", `Premiere "${label}" işlemini uygulamadı.`);
 }
 
 /**
+ * Premiere 26.3-27.0 sometimes loses the native half of objects a panel holds, for seconds at a time and
+ * most often right after a lot of calls (measured on 27.0.1). The action is then refused while it is being
+ * created, so nothing has changed and the same step can be repeated with freshly fetched objects.
+ */
+const lostObject = (error) => /no longer valid|nullptr was dereferenced/i.test(String((error && error.message) || error));
+/** Asks a few times in a row for one native object; long steps make dozens of them. @template T @param {() => T} make @returns {T} */
+function again(make) {
+  for (let left = 3; ; left--) { try { return make(); } catch (error) { if (!left || !lostObject(error)) throw error; } }
+}
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const waits = { ms: [60, 250, 600, 1200, 2000, 3000, 4000, 5000], until: Infinity };
+
+/** @typedef {{build: () => any[], renew?: () => Promise<any>, error?: any}} Job */
+/**
  * Commit many independent jobs as one undo step. If Premiere refuses the
  * batch, each job is retried alone so one bad clip cannot sink the others.
- * @param {any} project @param {string} label
- * @param {{build: () => any[], error?: any}[]} jobs
- * @returns {number} undo steps used
+ * Jobs refused only because of a lost object are repeated after a short rest.
+ * @param {any} project @param {string} label @param {Job[]} jobs
+ * @returns {Promise<number>} undo steps used
  */
-function commitMany(project, label, jobs) {
-  if (!jobs.length) return 0;
-  try {
-    commit(project, label, () => jobs.reduce((all, job) => all.concat(job.build()), /** @type {any[]} */ ([])));
-    return 1;
-  } catch (error) {
-    if (jobs.length === 1) { jobs[0].error = error; return 0; }
-  }
-  let steps = 0;
-  for (const job of jobs) {
-    try { commit(project, label, job.build); steps++; } catch (error) { job.error = error; }
+async function commitMany(project, label, jobs) {
+  let steps = 0, open = jobs;
+  for (let round = 0; open.length; round++) {
+    if (round) {
+      if (round > waits.ms.length || Date.now() + waits.ms[round - 1] > waits.until) break;
+      await pause(waits.ms[round - 1]);
+      for (const job of open) {
+        try { if (job.renew) await job.renew(); job.error = null; } catch (error) { job.error = error; }
+      }
+    }
+    const ready = open.filter((job) => !job.error), late = round % 2 === 1;
+    if (ready.length) {
+      try {
+        commit(project, label, () => ready.reduce((all, job) => all.concat(job.build()), /** @type {any[]} */ ([])), late);
+        steps++;
+      } catch (error) {
+        if (ready.length === 1) ready[0].error = error;
+        else for (const job of ready) { try { commit(project, label, job.build, late); steps++; } catch (own) { job.error = own; } }
+      }
+    }
+    open = open.filter((job) => job.error && lostObject(job.error));
   }
   return steps;
+}
+/** One step that waits out the same trouble. @param {any} project @param {string} label @param {() => any[]} build @param {() => Promise<any>} [renew] */
+async function commitOne(project, label, build, renew) {
+  /** @type {Job} */ const job = { build, renew, error: null };
+  await commitMany(project, label, [job]);
+  if (job.error) throw job.error;
 }
 
 // ---------------------------------------------------------------- project
@@ -172,7 +213,7 @@ async function openTimeline(args) {
 }
 
 /**
- * @typedef {{item:import("@adobe/premierepro").VideoClipTrackItem, kind:"video"|"audio", track:number, index:number, start:number, end:number}} Entry
+ * @typedef {{item:import("@adobe/premierepro").VideoClipTrackItem, kind:"video"|"audio", track:number, index:number, start:number, end:number, place?:number}} Entry
  * start/end are timeline ticks.
  */
 class Timeline {
@@ -201,8 +242,8 @@ class Timeline {
     const track = await this.track(kind, index);
     const raw = Array.from(track.getTrackItems(ppro.Constants.TrackItemType.CLIP, false) || []);
     const entries = [];
-    for (const item of raw) {
-      entries.push({ item, kind, track: index, index: 0, start: ticksOf(await item.getStartTime()), end: ticksOf(await item.getEndTime()) });
+    for (const [place, item] of raw.entries()) {
+      entries.push({ item, kind, track: index, index: 0, place, start: ticksOf(await item.getStartTime()), end: ticksOf(await item.getEndTime()) });
     }
     entries.sort((a, b) => a.start - b.start);
     entries.forEach((entry, i) => { entry.index = i; });
@@ -224,6 +265,35 @@ class Timeline {
     if (trackIndex >= await this.count(kind)) fail("TRACK_NOT_FOUND", `${label} parçası bu sekansta yok.`);
     return this.at(await this.items(kind, trackIndex), secondsToTicks(startSeconds))
       || fail("CLIP_NOT_FOUND", `${label} parçasında ${startSeconds} sn konumunda başlayan klip yok.`);
+  }
+  /** Fetches the clip behind an entry again; the old handle may have died. */
+  async renew(entry) {
+    const track = await this.track(entry.kind, entry.track);
+    const all = () => Array.from(track.getTrackItems(ppro.Constants.TrackItemType.CLIP, false) || []);
+    const right = async (item) => !!item && Math.abs(ticksOf(await item.getStartTime()) - entry.start) <= this.tpf / 2;
+    let place = entry.place;
+    const first = all();
+    if (place == null || !(await right(first[place]))) {
+      place = -1;
+      for (let i = 0; i < first.length && place < 0; i++) if (await right(first[i])) place = i;
+      if (place < 0) fail("CLIP_NOT_FOUND", "Klip bu sırada yerinden oynadı; yeniden deneyin.");
+    }
+    entry.place = place;
+    entry.item = all()[place];
+    return entry;
+  }
+  /** Same for the parameters of planned writes. */
+  async renewWrites(entry, writes) {
+    await this.renew(entry);
+    const chain = await entry.item.getComponentChain();
+    locked(this.project, () => {
+      for (const w of writes) {
+        const at = paramPlace.get(w.param);
+        if (!at) continue;
+        w.param = chain.getComponentAtIndex(at[0]).getParam(at[1]);
+        paramPlace.set(w.param, at);
+      }
+    });
   }
   at(entries, startTicks) {
     let best = null;
@@ -332,7 +402,7 @@ async function ensureBin(project, path) {
     let next = await find();
     if (!next) {
       const parent = folder;
-      commit(project, "Klasör oluştur", () => [parent.createBinAction(name, false)]);
+      await commitOne(project, "Klasör oluştur", () => [parent.createBinAction(name, false)]);
       next = await find();
     }
     if (!next) fail("BIN_FAILED", `"${name}" klasörü oluşturulamadı.`);
@@ -342,6 +412,9 @@ async function ensureBin(project, path) {
 }
 
 // ---------------------------------------------------------------- components
+/** Where a component or parameter sits on its clip, so it can be fetched again. */
+const componentPlace = new WeakMap();
+/** @type {WeakMap<any, number[]>} */ const paramPlace = new WeakMap();
 /** @returns {Promise<{index:number, component:import("@adobe/premierepro").Component, matchName:string}[]>} */
 async function componentsOf(project, item) {
   const chain = await item.getComponentChain();
@@ -352,6 +425,7 @@ async function componentsOf(project, item) {
     return all;
   });
   const out = [];
+  for (let i = 0; i < raw.length; i++) componentPlace.set(raw[i], i);
   for (let i = 0; i < raw.length; i++) out.push({ index: i, component: raw[i], matchName: String(await raw[i].getMatchName()) });
   return out;
 }
@@ -362,7 +436,9 @@ function paramsOf(project, component) {
     const all = [];
     for (let i = 0; i < component.getParamCount(); i++) {
       const param = component.getParam(i);
-      if (param) all.push({ index: i, name: String(param.displayName || ""), param });
+      if (!param) continue;
+      if (componentPlace.has(component)) paramPlace.set(param, [componentPlace.get(component), i]);
+      all.push({ index: i, name: String(param.displayName || ""), param });
     }
     return all;
   });
@@ -391,6 +467,6 @@ function sameValue(a, b, tolerance = 0.01) {
 
 module.exports = { mediaTimes,
   ppro, CommandError, fail, messageOf, TICKS_PER_SECOND, secondsToTicks, ticksToSeconds, snapTicks, toSeconds, tickTime, ticksOf,
-  exactRate, num, trackNo, str, list, kindOf, locked, commit, commitMany, getProject, getSequence, openTimeline, ticksPerFrameOf,
+  exactRate, num, trackNo, str, list, kindOf, locked, commit, commitMany, commitOne, waits, again, getProject, getSequence, openTimeline, ticksPerFrameOf,
   Timeline, guidText, removeEntries, normPath, mediaPathOf, listProjectItems, ensureBin, asProjectItem, componentsOf, paramsOf, plain, readParam, sameValue,
 };

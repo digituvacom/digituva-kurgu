@@ -1,4 +1,4 @@
-﻿DİGİTUVA KURGU 1.3 (ilk deneme sürümü)
+﻿DİGİTUVA KURGU 1.4 (ilk deneme sürümü)
 
 KURULUM
 1. Premiere Pro'da projeni kaydet ve Premiere'i kapat.
@@ -16,11 +16,11 @@ Sonra:
 İsimler Ayşe & Mehmet, müzik D:\Deneme\muzik.mp3"
 
 ŞABLON KÜTÜPHANESİ (paneldeki kartlar)
-- Yazı ve Efekt: karta tıkla, oynatma çubuğunun olduğu yere eklenir.
+- Yazı ve Kaplama (kar, yaprak): karta tıkla, oynatma çubuğunun olduğu yere katman olarak eklenir.
 - Sürüklemek için "Hazırla"ya bas. Premiere 27 ve üzerinde kartı doğrudan zaman çizelgesine sürükle.
   Daha eski Premiere'de şablon, proje panelindeki Digituva Kurgu > Şablonlar klasörüne düşer; oradan sürükle.
-- Hareket, Geçiş ve Renk: önce zaman çizelgesinde klibi seç, sonra karta tıkla. Ctrl+Z geri alır.
-- Yazı ve efektleri Claude tarafı çizer; Claude uygulaması açık olmalı.
+- Efekt, Hareket, Geçiş ve Renk klibin kendisine işlenir: önce zaman çizelgesinde klibi seç, sonra karta tıkla. Ctrl+Z geri alır.
+- Yazı ve kaplamaları Claude tarafı çizer; Claude uygulaması açık olmalı.
 
 BİLMEN GEREKENLER
 - Orijinal videolar değiştirilmez. Her kurgu yeni bir sequence olarak açılır.

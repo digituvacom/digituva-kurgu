@@ -29,7 +29,7 @@ Panel->server events: {"type":"request","action":"cancel"} ; {"type":"request","
 - trim {track,start,newIn?,newOut?,newStart?,newEnd?}; move {track,start,to}; remove {items[{kind,track,start}],ripple}; split {track,at}
 - add_markers {items:[{time,name,comment,color:"red"|..,duration?}]}; clear_markers {onlyOurs}
 - template_target {sequence?} -> {sequence,width,height,fps,playhead}; insert_template {path,start,duration,name?,bin?} -> {track,start,end}: lowest free picture track from V2 up
-- stash_template {path,bin?}: only into the bin; apply_to_selection {params}|{transition,edge}; apply_motion {id}: panel/motions.js preset on the clips selected in Premiere
+- stash_template {path,bin?}: only into the bin; apply_to_selection {params}|{transition,edge}; apply_fx {id}: panel/fx.js, Premiere's own effects on the clip, all or nothing (a layer may list alternatives, the first installed one is used); apply_motion {id}: panel/motions.js preset on the clips selected in Premiere
 - export_frame {time,path,width,height} -> {path}
 - export_sequence {path,preset,mode:"ame"|"now"}; set_playhead {time}; save_project
 Every mutation is one undoable transaction. Errors never crash the panel.
@@ -40,3 +40,4 @@ Every mutation is one undoable transaction. Errors never crash the panel.
 - renderTitle({style,text,subtitle,font,color,accent,size,position,duration,width,height,fps,outPath,ffmpegPath,onProgress}) -> {path,duration,width,height,hasAlpha:true} : ProRes 4444 .mov with alpha
 - previewTitle(sameArgs,{time}) -> PNG Buffer ; renderOverlay({id,duration,width,height,fps,seed,outPath,ffmpegPath,onProgress}) -> {path,blend:"screen"|"normal"} ; previewOverlay
 Uses @napi-rs/canvas only.
+- Premiere 26.3-27.0 can refuse an action while it is being created ("script object is no longer valid", "nullptr was dereferenced"), most often right after many calls. H.commitMany / H.commitOne repeat such a step with freshly fetched objects for up to 24 s per command; nothing has been written when that happens. New writing commands must go through them and pass a renew().

@@ -21,7 +21,7 @@ export function parseDate(s) {
   return null;
 }
 /** Vertical stack of [blockOrHeight, gapAfter]; skips empty blocks. Returns tops and centred total. */
-function stack(items) {
+export function stack(items) {
   let y = 0, gap = 0; const tops = [];
   for (const [b, g] of items) {
     const h = typeof b === 'number' ? b : b.empty ? 0 : b.h;
@@ -30,11 +30,11 @@ function stack(items) {
   }
   return { tops, h: Math.max(1, y) };
 }
-const wide = (...bs) => Math.max(1, ...bs.map(b => typeof b === 'number' ? b : b.empty ? 0 : b.w));
-const centred = (w, h) => ({ x: -w / 2, y: 0, w, h });
-const clip = (ctx, x, y, w, h, fn) => { if (w <= 0 || h <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); fn(); ctx.restore(); };
+export const wide = (...bs) => Math.max(1, ...bs.map(b => typeof b === 'number' ? b : b.empty ? 0 : b.w));
+export const centred = (w, h) => ({ x: -w / 2, y: 0, w, h });
+export const clip = (ctx, x, y, w, h, fn) => { if (w <= 0 || h <= 0) return; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); fn(); ctx.restore(); };
 /** Characters fade in from blur, ordered by a function of the glyph. */
-function mist(ctx, b, x, y, fill, t, { dur = .9, order, spread = .9, blur = 9, dy = 0 }) {
+export function mist(ctx, b, x, y, fill, t, { dur = .9, order, spread = .9, blur = 9, dy = 0 }) {
   const n = Math.max(1, b.glyphs.length - 1);
   for (const g of b.glyphs) {
     const p = seg(t, (order ? order(g) : g.n / n) * spread, dur, outCubic);
@@ -42,7 +42,7 @@ function mist(ctx, b, x, y, fill, t, { dur = .9, order, spread = .9, blur = 9, d
   }
 }
 /** Lines rise out of an invisible slot. */
-function maskUp(ctx, b, x, y, fill, t, { dur = .9, gap = .12, from = 1, e = outQuint } = {}) {
+export function maskUp(ctx, b, x, y, fill, t, { dur = .9, gap = .12, from = 1, e = outQuint } = {}) {
   b.lines.forEach((l, i) => {
     const p = seg(t, i * gap, dur, e); if (p <= 0) return;
     const top = y + l.y - Math.max(l.a, b.capH) - b.size * .06, h = Math.max(l.a, b.capH) + l.d + b.size * .12;
@@ -50,7 +50,7 @@ function maskUp(ctx, b, x, y, fill, t, { dur = .9, gap = .12, from = 1, e = outQ
   });
 }
 /** Small caps line: fades while its letter spacing settles. */
-function subIn(ctx, b, x, y, fill, t, { dur = 1, spread = .06 } = {}) {
+export function subIn(ctx, b, x, y, fill, t, { dur = 1, spread = .06 } = {}) {
   if (b.empty) return; const p = seg(t, 0, dur, outCubic); if (p <= 0) return;
   if (p >= 1) return b.draw(ctx, x, y, fill);
   for (const g of b.glyphs) { const cx = g.x + g.w / 2 - (b.align === 'left' ? b.left : 0); b.drawGlyph(ctx, g, x, y, fill, { a: p, dx: cx * spread * (1 - p) }); }
@@ -61,7 +61,7 @@ function inInk(e, ctx, b, x, y, paint) {
   b.draw(tx, m - b.left, m, '#fff'); tx.globalCompositeOperation = 'source-in'; paint(tx, w, h, m); ctx.drawImage(tx.canvas, x + b.left - m, y - m);
 }
 /** Moving specular band across a block. p 0..1 */
-function sheen(e, ctx, b, x, y, p, a = 1, width = .16) {
+export function sheen(e, ctx, b, x, y, p, a = 1, width = .16) {
   if (p <= 0 || p >= 1) return;
   inInk(e, ctx, b, x, y, (tx, w, h) => {
     const c = lerp(-width * 1.6, 1 + width * 1.6, p) * w, r = Math.max(width * w, h * .3), g = tx.createLinearGradient(c - r, 0, c + r, h * .35);

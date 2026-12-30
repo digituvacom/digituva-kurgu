@@ -106,7 +106,7 @@ test('cubes: 33 points, in range, neutral axis monotonic', () => {
 test('overlays: deterministic by seed, visible, seamless loop', () => {
   for (const o of media.listOverlays()) for (const [width, height] of [[640, 360], [360, 640]]) {
     assert.ok(['screen', 'normal'].includes(o.blend)); const a = { id: o.id, width, height, duration: 8, fps: 25, seed: 5 }, A = createOverlay(a), d = Buffer.from(px(A.paint(4))), i = ink(d); assert.ok(o.blend === 'screen' ? d.some((v, k) => k % 4 < 3 && v > 60) : i.max > 15, o.id); assert.deepEqual(d, Buffer.from(px(createOverlay(a).paint(4))), o.id);
-    if (!A.still && !['sinema-bantlari', 'altin-cerceve'].includes(o.id)) assert.notDeepEqual(d, Buffer.from(px(createOverlay({ ...a, seed: 6 }).paint(4))), o.id + ' seed');
+    if (!A.still && !['sinema-bantlari', 'altin-cerceve', 'kamera-vizoru'].includes(o.id)) assert.notDeepEqual(d, Buffer.from(px(createOverlay({ ...a, seed: 6 }).paint(4))), o.id + ' seed');
     if (A.loop && !A.still && !['film-greni', 'eski-film'].includes(o.id)) { const p = px(createOverlay(a).paint(0)), q = px(createOverlay(a).paint(8)); let s = 0; for (let k = 0; k < p.length; k++) s += Math.abs(p[k] - q[k]); assert.ok(s / p.length < 1.2, `${o.id} loop ${s / p.length}`); }
   }
 });

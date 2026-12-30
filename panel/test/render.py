@@ -16,8 +16,8 @@ STUB = """
     if (id === 'uxp') return { host: { version: '27.0.0' } };
     const name = id.replace('./', '');
     const answers = { template_target: { sequence: 's', width: 1920, height: 1080, fps: 25, playhead: 7 }, insert_template: { track: 1, start: 7, end: 12 }, apply_to_selection: { results: [{ ok: true }] },
-      apply_motion: { results: [{ ok: true }] }, set_color: { results: [{ ok: true }] }, add_transitions: { results: [{ ok: true }] } };
-    if (name === 'commands.js') return { VERSION: '1.0.0', hostInfo: () => ({ version: window.hostVersion || '27.0.0' }), run: async (cmd, args) => { played.push([cmd, args]); if (window.refuse) return { ok: false, error: window.refuse }; return { ok: true, result: answers[cmd] || { panel: '1.0.0' } }; } };
+      apply_motion: { results: [{ ok: true }] }, apply_fx: { results: [{ ok: true }] }, set_color: { results: [{ ok: true }] }, add_transitions: { results: [{ ok: true }] } };
+    if (name === 'commands.js') return { VERSION: '1.0.0', hostInfo: () => ({ version: window.hostVersion || '27.0.0' }), run: async (cmd, args) => { played.push([cmd, args]); if (window.refuse) return { ok: false, error: window.refuse }; return { ok: true, result: answers[cmd] || (cmd === 'list_effects' && window.installed) || { panel: '1.0.0' } }; } };
     if (name === 'token.js') return { loadToken: () => 'k'.repeat(48) };
     if (cache[name]) return cache[name].exports;
     const module = cache[name] = { exports: {} };
@@ -49,6 +49,16 @@ def check(page, w):
     assert not wide, wide
 DROP = """i => { const d = new DataTransfer(), e = new DragEvent('dragstart', { dataTransfer: d, cancelable: true, bubbles: true }); document.querySelectorAll('.card-hit')[i].dispatchEvent(e); return [e.defaultPrevented, d.getData('text/plain')]; }"""
 FILE = "C:\\Users\\PC\\DigituvaKurgu\\sablonlar\\İpek İmza.mov"
+def installed(b):
+    """Only what this Premiere has is offered."""
+    page = b.new_context(device_scale_factor=2).new_page()
+    page.add_init_script("window.installed={video:['AE.ADBE Lumetri','AE.Impact_Light_Leaks_FX'],transitions:['AE.ADBE Cross Dissolve New','AE.AE_Impact_Glitch','AE.AE_Impact_Light_Leaks']}"); go(page, "x", w=420, h=1100)
+    page.click(".tab:text-is('Geçiş')"); page.wait_for_timeout(60); names = page.locator(".card-name").all_inner_texts()
+    assert "Dijital Bozulma" in names and "Işık Sızıntısı" in names and "Jaluzi" not in names, names
+    page.click(".card-hit >> nth=-1"); page.wait_for_timeout(30); assert page.evaluate("played.at(-1)") == ["apply_to_selection", {"transition": "AE.AE_Impact_Glitch", "edge": "start"}]
+    page.click(".tab:text-is('Efekt')"); page.wait_for_timeout(60); names = page.locator(".card-name").all_inner_texts(); assert "Işık Sızıntısı" in names and "Rüya" in names and "Film Greni" not in names, names
+    page = b.new_context(device_scale_factor=2).new_page(); go(page, "x", w=420, h=1100); page.click(".tab:text-is('Geçiş')"); page.wait_for_timeout(60); assert page.locator(".card").count() == 12
+    page.click(".choice:text-is('3B')"); page.wait_for_timeout(300); assert page.locator(".card").count() == 8; check(page, 420); page.screenshot(path=out / "lib-gecis.png")
 def library(b, theme, w, host="27.0.0"):
     """Cards: search, favourites, drawing, dragging and one-click adding."""
     import json
@@ -74,7 +84,8 @@ def library(b, theme, w, host="27.0.0"):
     page.click(".card-hit >> nth=0"); page.wait_for_timeout(50); assert page.evaluate("played.at(-1)")[0] == "insert_template"; assert page.evaluate("played.at(-1)")[1]["start"] == 7; assert "V2 parçasına eklendi" in page.inner_text("#libraryBody")
     page.click(".choice.swatch >> nth=1"); assert page.inner_text(".card-state >> nth=0") == "Hazırla"  # other colour, other file
     page.click(".card-state >> nth=1"); page.wait_for_timeout(30); msg(page, {"type": "template", "key": sent()[-1]["key"], "state": "failed", "error": "Disk dolu"}); page.wait_for_timeout(30); assert "Disk dolu" in page.inner_text(".note.failed")
-    page.click(".star >> nth=2"); tab("Efekt"); page.wait_for_timeout(200); check(page, w); page.screenshot(path=out / f"lib-efekt-{tag}.png")
+    page.click(".star >> nth=2"); tab("Efekt"); page.click(".card-hit >> nth=0"); page.wait_for_timeout(200); assert page.evaluate("played.at(-1)") == ["apply_fx", {"id": "flas-patlamasi"}]; check(page, w); page.screenshot(path=out / f"lib-efekt-{tag}.png")
+    tab("Kaplama"); page.wait_for_timeout(150); assert "Altın Bokeh" in page.inner_text("#libraryBody"); check(page, w)
     tab("Hareket"); page.hover(".card-hit >> nth=0"); page.wait_for_timeout(500); assert page.evaluate("document.querySelectorAll('.strip-img')[1].style.left") != "0px"; page.wait_for_timeout(3900); assert page.locator('.strip-img').count() == 12  # stops by itself
     page.click(".card-hit >> nth=0"); page.wait_for_timeout(30); assert page.evaluate("played.at(-1)") == ["apply_motion", {"id": "yavas-yakinlas"}]; page.screenshot(path=out / f"lib-hareket-{tag}.png")
     page.evaluate("window.refuse = 'Önce bir klip seçin.'"); page.click(".card-hit >> nth=1"); page.wait_for_timeout(30); assert "klip seçin" in page.inner_text(".note.failed"); page.evaluate("window.refuse = ''")
@@ -86,6 +97,7 @@ def library(b, theme, w, host="27.0.0"):
     assert not errors, errors
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=os.environ.get("CHROME") or None)
+    installed(b)
     for theme, w, host in (("dark", 320, "27.0.0"), ("light", 420, "25.6.6"), ("dark", 760, "25.6.6")): library(b, theme, w, host)
     for w in (320, 420):
         for theme in ("dark", "light"):

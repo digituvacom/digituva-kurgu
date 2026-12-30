@@ -236,6 +236,360 @@ module.exports = {
    "name": "Yumuşak Şerit",
    "group": "altyazı-söz",
    "about": "Kenarları eriyen koyu şerit üzerinde sakin altyazı; parlak sahnede bile okunur."
+  },
+  {
+   "id": "davetiye",
+   "name": "Davetiye",
+   "group": "çift isimleri",
+   "about": "Çift çizgili davetiye kartı çizilir, isimler altın ışıltıyla ortada belirir."
+  },
+  {
+   "id": "kalp-monogram",
+   "name": "Kalp Monogram",
+   "group": "çift isimleri",
+   "about": "İnce bir kalp çizilir, baş harfler içinde buluşur, isimler altında açılır."
+  },
+  {
+   "id": "takvim-yapragi",
+   "name": "Takvim Yaprağı",
+   "group": "tarih/mekân",
+   "about": "Duvar takvimi yaprağı düşer; ay, gün ve yıl kartın üstünde. Metne “12 Eylül 2026” yazın."
+  },
+  {
+   "id": "tarih-kutulari",
+   "name": "Tarih Kutuları",
+   "group": "tarih/mekân",
+   "about": "Gün, ay ve yıl üç ayrı kutuda sırayla açılır. Tarih değilse kelimeler kutulanır."
+  },
+  {
+   "id": "kina-motifi",
+   "name": "Kına Motifi",
+   "group": "bölüm başlığı",
+   "about": "Yazının arkasında kına desenli altın bir gül açılır ve usulca döner."
+  },
+  {
+   "id": "altin-tozu-yazi",
+   "name": "Altın Tozundan",
+   "group": "sinematik",
+   "about": "Uçuşan altın zerreleri toplanır, yazıya dönüşür; sonda yeniden dağılır."
+  },
+  {
+   "id": "fosforlu-kalem",
+   "name": "Fosforlu Kalem",
+   "group": "reels",
+   "about": "Satırların arkasından fosforlu kalem geçer; yazı renkli şeridin üstünde kalır."
+  },
+  {
+   "id": "golge-harf",
+   "name": "Katlı Gölge",
+   "group": "reels",
+   "about": "Kalın harflerin arkasında renkli kopyalar kademe kademe açılır; retro ve enerjik."
+  },
+  {
+   "id": "konusma-balonu",
+   "name": "Konuşma Balonu",
+   "group": "reels",
+   "about": "Mesaj balonu zıplayarak açılır; önce yazıyor noktaları, sonra metin görünür."
+  },
+  {
+   "id": "kullanici-adi",
+   "name": "Kullanıcı Adı",
+   "group": "alt bant",
+   "about": "Renkli halka ve hap şeklinde bant; sosyal medya adınız için. Metne “@digituva” yazın."
+  },
+  {
+   "id": "egik-bant",
+   "name": "Eğik Bant",
+   "group": "alt bant",
+   "about": "Eğik kesimli iki bant soldan hızla girer; haber ve tanıtım videoları için."
+  },
+  {
+   "id": "son-perde",
+   "name": "Son Perdesi",
+   "group": "bitiş/teşekkür",
+   "about": "Işıklı ince halka kapanır, yazı ortasında parlar; kısa kapanış kelimeleri için."
+  }
+ ],
+ "fx": [
+  {
+   "id": "flas-patlamasi",
+   "name": "Flaş Patlaması",
+   "group": "Işık"
+  },
+  {
+   "id": "isik-nabzi",
+   "name": "Işık Nabzı",
+   "group": "Işık"
+  },
+  {
+   "id": "gunes-parlamasi",
+   "name": "Güneş Parlaması",
+   "group": "Işık"
+  },
+  {
+   "id": "isik-sizintisi",
+   "name": "Işık Sızıntısı",
+   "group": "Işık"
+  },
+  {
+   "id": "isik-huzmeleri",
+   "name": "Güneş Huzmeleri",
+   "group": "Işık"
+  },
+  {
+   "id": "sicak-parilti",
+   "name": "Sıcak Parıltı",
+   "group": "Işık"
+  },
+  {
+   "id": "isik-sisi",
+   "name": "Işık Sisi",
+   "group": "Işık"
+  },
+  {
+   "id": "kenar-isigi",
+   "name": "Kenar Işığı",
+   "group": "Işık"
+  },
+  {
+   "id": "uclu-flas",
+   "name": "Üçlü Flaş",
+   "group": "Işık"
+  },
+  {
+   "id": "siyahtan-acil",
+   "name": "Siyahtan Açıl",
+   "group": "Işık"
+  },
+  {
+   "id": "siyaha-gomul",
+   "name": "Siyaha Gömül",
+   "group": "Işık"
+  },
+  {
+   "id": "beyaza-patla",
+   "name": "Beyaza Patla",
+   "group": "Işık"
+  },
+  {
+   "id": "ruya",
+   "name": "Rüya",
+   "group": "Işık"
+  },
+  {
+   "id": "netleserek-basla",
+   "name": "Netleşerek Başla",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "bulanarak-bit",
+   "name": "Bulanarak Bit",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "odak-nefesi",
+   "name": "Odak Nefesi",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "yatay-hiz",
+   "name": "Yatay Hız",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "dikey-hiz",
+   "name": "Dikey Hız",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "bulanik-nabiz",
+   "name": "Bulanık Nabız",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "objektif",
+   "name": "Objektif Bulanıklığı",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "donen-bulaniklik",
+   "name": "Dönen Bulanıklık",
+   "group": "Bulanıklık"
+  },
+  {
+   "id": "siyah-beyaz",
+   "name": "Siyah Beyaz",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "renklenerek-gel",
+   "name": "Renklenerek Gel",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "rengi-cekil",
+   "name": "Rengi Çekilsin",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "negatif",
+   "name": "Negatif",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "siyah-beyaz-nabiz",
+   "name": "Siyah Beyaz Nabız",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "gun-batimi",
+   "name": "Gün Batımı Tonu",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "renk-ayrilmasi",
+   "name": "Renk Ayrılması",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "yaz-sicagi",
+   "name": "Yaz Sıcağı",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "deniz-alti",
+   "name": "Deniz Altı",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "poster",
+   "name": "Poster",
+   "group": "Renk oyunu"
+  },
+  {
+   "id": "eski-kaset",
+   "name": "Eski Film",
+   "group": "Film"
+  },
+  {
+   "id": "nostalji",
+   "name": "Nostalji",
+   "group": "Film"
+  },
+  {
+   "id": "kaset-kaydi",
+   "name": "Kaset Kaydı",
+   "group": "Film"
+  },
+  {
+   "id": "el-kamerasi",
+   "name": "El Kamerası",
+   "group": "Film"
+  },
+  {
+   "id": "vinyet",
+   "name": "Kenar Karartma",
+   "group": "Film"
+  },
+  {
+   "id": "gren",
+   "name": "Film Greni",
+   "group": "Film"
+  },
+  {
+   "id": "kesik-cekim",
+   "name": "Kesik Çekim",
+   "group": "Film"
+  },
+  {
+   "id": "sinema-bandi",
+   "name": "Sinema Bandı",
+   "group": "Film"
+  },
+  {
+   "id": "perde-acilis",
+   "name": "Perde Açılış",
+   "group": "Film"
+  },
+  {
+   "id": "perde-kapanis",
+   "name": "Perde Kapanış",
+   "group": "Film"
+  },
+  {
+   "id": "yandan-perde",
+   "name": "Yandan Perde",
+   "group": "Film"
+  },
+  {
+   "id": "netlik",
+   "name": "Ekstra Netlik",
+   "group": "Film"
+  },
+  {
+   "id": "piksel-acilis",
+   "name": "Piksel Açılış",
+   "group": "Bozulma"
+  },
+  {
+   "id": "piksel-kapanis",
+   "name": "Piksel Kapanış",
+   "group": "Bozulma"
+  },
+  {
+   "id": "yanki-izi",
+   "name": "Yankı İzi",
+   "group": "Bozulma"
+  },
+  {
+   "id": "titresim",
+   "name": "Titreşim",
+   "group": "Bozulma"
+  },
+  {
+   "id": "su-dalgasi",
+   "name": "Su Dalgası",
+   "group": "Bozulma"
+  },
+  {
+   "id": "girdap-acilis",
+   "name": "Girdap Açılış",
+   "group": "Bozulma"
+  },
+  {
+   "id": "girdap-kapanis",
+   "name": "Girdap Kapanış",
+   "group": "Bozulma"
+  },
+  {
+   "id": "sinyal-kaybi",
+   "name": "Sinyal Kaybı",
+   "group": "Bozulma"
+  },
+  {
+   "id": "dortlu-ekran",
+   "name": "Dörtlü Ekran",
+   "group": "Bozulma"
+  },
+  {
+   "id": "dokuzlu-ekran",
+   "name": "Dokuzlu Ekran",
+   "group": "Bozulma"
+  },
+  {
+   "id": "karakalem",
+   "name": "Karakalem",
+   "group": "Bozulma"
+  },
+  {
+   "id": "ters-cevir",
+   "name": "Yatay Çevir",
+   "group": "Bozulma"
+  },
+  {
+   "id": "bas-asagi",
+   "name": "Baş Aşağı",
+   "group": "Bozulma"
   }
  ],
  "overlays": [
@@ -334,6 +688,42 @@ module.exports = {
    "name": "Altın Çerçeve",
    "group": "çerçeve",
    "about": "İnce çift altın çizgi çizilir; köşeleri zarifçe kesik."
+  },
+  {
+   "id": "yanan-kivilcim",
+   "name": "Kıvılcımlar",
+   "group": "parçacık",
+   "about": "Alttan savrularak yükselen kor kıvılcımları; kına ve kutlama için."
+  },
+  {
+   "id": "havai-fisek",
+   "name": "Havai Fişek",
+   "group": "parçacık",
+   "about": "Gökyüzünde açılan altın, pembe ve beyaz havai fişekler."
+  },
+  {
+   "id": "baloncuklar",
+   "name": "Sabun Baloncukları",
+   "group": "parçacık",
+   "about": "Gökkuşağı yansımalı baloncuklar yavaşça yükselir."
+  },
+  {
+   "id": "yagmur",
+   "name": "Yağmur",
+   "group": "parçacık",
+   "about": "İnce, hızlı ve hafif eğik yağmur çizgileri."
+  },
+  {
+   "id": "sonbahar",
+   "name": "Sonbahar Yaprakları",
+   "group": "parçacık",
+   "about": "Turuncu ve kızıl yapraklar dönerek süzülür."
+  },
+  {
+   "id": "kamera-vizoru",
+   "name": "Kamera Vizörü",
+   "group": "çerçeve",
+   "about": "Köşe işaretleri, yanıp sönen kayıt noktası ve çalışan sayaç."
   }
  ],
  "motions": [
@@ -356,6 +746,51 @@ module.exports = {
    "id": "saga-kaydir",
    "name": "Sağa Kaydır",
    "group": "Kamera"
+  },
+  {
+   "id": "yukari-kaydir",
+   "name": "Yukarı Kaydır",
+   "group": "Kamera"
+  },
+  {
+   "id": "asagi-kaydir",
+   "name": "Aşağı Kaydır",
+   "group": "Kamera"
+  },
+  {
+   "id": "capraz-kaydir",
+   "name": "Çapraz Kaydır",
+   "group": "Kamera"
+  },
+  {
+   "id": "nefes",
+   "name": "Nefes",
+   "group": "Kamera"
+  },
+  {
+   "id": "yakinlas-ve-dur",
+   "name": "Yakınlaş ve Dur",
+   "group": "Kamera"
+  },
+  {
+   "id": "uzaklas-ve-dur",
+   "name": "Uzaklaş ve Dur",
+   "group": "Kamera"
+  },
+  {
+   "id": "basamakli",
+   "name": "Basamaklı Yakınlaş",
+   "group": "Vurgu"
+  },
+  {
+   "id": "cift-darbe",
+   "name": "Çift Darbe",
+   "group": "Vurgu"
+  },
+  {
+   "id": "sallan",
+   "name": "Sallan",
+   "group": "Vurgu"
   },
   {
    "id": "darbe",
@@ -398,6 +833,26 @@ module.exports = {
    "group": "Giriş"
   },
   {
+   "id": "ustten-gir",
+   "name": "Üstten Gir",
+   "group": "Giriş"
+  },
+  {
+   "id": "sekerek-dus",
+   "name": "Sekerek Düş",
+   "group": "Giriş"
+  },
+  {
+   "id": "kuculerek-gir",
+   "name": "Küçülerek Gir",
+   "group": "Giriş"
+  },
+  {
+   "id": "noktadan-gir",
+   "name": "Noktadan Büyü",
+   "group": "Giriş"
+  },
+  {
    "id": "belirerek-gir",
    "name": "Belirerek Gir",
    "group": "Giriş"
@@ -413,6 +868,26 @@ module.exports = {
    "group": "Çıkış"
   },
   {
+   "id": "kuculerek-cik",
+   "name": "Küçülerek Çık",
+   "group": "Çıkış"
+  },
+  {
+   "id": "sola-cik",
+   "name": "Sola Çık",
+   "group": "Çıkış"
+  },
+  {
+   "id": "saga-cik",
+   "name": "Sağa Çık",
+   "group": "Çıkış"
+  },
+  {
+   "id": "asagi-cik",
+   "name": "Aşağı Çık",
+   "group": "Çıkış"
+  },
+  {
    "id": "yukari-cik",
    "name": "Yukarı Çık",
    "group": "Çıkış"
@@ -422,22 +897,422 @@ module.exports = {
   {
    "id": "cross_dissolve",
    "name": "Yumuşak Geçiş",
-   "group": ""
+   "group": "Yumuşak",
+   "match": "cross_dissolve"
   },
   {
    "id": "film_dissolve",
    "name": "Film Geçişi",
-   "group": ""
+   "group": "Yumuşak",
+   "match": "film_dissolve"
   },
   {
    "id": "dip_black",
    "name": "Karartarak",
-   "group": ""
+   "group": "Yumuşak",
+   "match": "dip_black"
   },
   {
    "id": "dip_white",
    "name": "Beyaza Dönerek",
-   "group": ""
+   "group": "Yumuşak",
+   "match": "dip_white"
+  },
+  {
+   "id": "blur_dissolve",
+   "name": "Bulanarak Eri",
+   "group": "Yumuşak",
+   "match": "AE.AE_Impact_Blur_dissolve"
+  },
+  {
+   "id": "lens_blur",
+   "name": "Objektif Bulanıklığı",
+   "group": "Yumuşak",
+   "match": "AE.AE_Impact_Lens_Blur"
+  },
+  {
+   "id": "additive_dissolve",
+   "name": "Parlayarak Eri",
+   "group": "Yumuşak",
+   "match": "AE.Impact_Additive_Dissolve"
+  },
+  {
+   "id": "shape_dissolve",
+   "name": "Noktalarla Eri",
+   "group": "Yumuşak",
+   "match": "AE.AE_Impact_Shape_Dissolve"
+  },
+  {
+   "id": "plateau_wipe",
+   "name": "Tona Göre Eri",
+   "group": "Yumuşak",
+   "match": "AE.AE_Impact_Plateau_Wipe"
+  },
+  {
+   "id": "blur_to_color",
+   "name": "Renge Karış",
+   "group": "Yumuşak",
+   "match": "AE.AE_Impact_Blur_To_Color"
+  },
+  {
+   "id": "flicker",
+   "name": "Titreyen Geçiş",
+   "group": "Yumuşak",
+   "match": "AE.AE_Impact_Flicker"
+  },
+  {
+   "id": "wave",
+   "name": "Hafif Dalga",
+   "group": "Yumuşak",
+   "match": "AE.AE_Impact_Wave"
+  },
+  {
+   "id": "light_leaks",
+   "name": "Işık Sızıntısı",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Light_Leaks"
+  },
+  {
+   "id": "chroma_leaks",
+   "name": "Pembe Işık Sızıntısı",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Chroma_Leaks"
+  },
+  {
+   "id": "flare",
+   "name": "Güneş Patlaması",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Flare"
+  },
+  {
+   "id": "flash",
+   "name": "Flaş",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Flash"
+  },
+  {
+   "id": "glow",
+   "name": "Parıltı",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Glow"
+  },
+  {
+   "id": "rays",
+   "name": "Işık Huzmesi",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Rays"
+  },
+  {
+   "id": "light_sweep",
+   "name": "Işık Süpürmesi",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Light_Sweep"
+  },
+  {
+   "id": "burn_white",
+   "name": "Beyaza Yan",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Burn_White"
+  },
+  {
+   "id": "copy_machine",
+   "name": "Tarayıcı Işığı",
+   "group": "Işık",
+   "match": "AE.AE_Impact_Copy_Machine"
+  },
+  {
+   "id": "whip",
+   "name": "Savurma",
+   "group": "Hızlı",
+   "match": "AE.Impact_Whip"
+  },
+  {
+   "id": "push",
+   "name": "İtme",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Push"
+  },
+  {
+   "id": "c_push",
+   "name": "Hızlı Kayma",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_C-Push"
+  },
+  {
+   "id": "roll",
+   "name": "Yuvarlanma",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Roll"
+  },
+  {
+   "id": "3d_roll",
+   "name": "Çoklu Kayma",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_3D_Roll"
+  },
+  {
+   "id": "stretch",
+   "name": "Esneyerek Kay",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Stretch"
+  },
+  {
+   "id": "cross_zoom",
+   "name": "Zum",
+   "group": "Hızlı",
+   "match": "AE.Impact_Cross_Zoom"
+  },
+  {
+   "id": "zoom_blur",
+   "name": "Bulanık Zum",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Zoom_Blur"
+  },
+  {
+   "id": "warp",
+   "name": "İçine Dal",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Warp"
+  },
+  {
+   "id": "pull",
+   "name": "Geri Çekil",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Pull"
+  },
+  {
+   "id": "directional_blur",
+   "name": "Hız Bulanıklığı",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Directional_Blur"
+  },
+  {
+   "id": "radial_blur",
+   "name": "Dönerek Bulan",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Radial_Blur"
+  },
+  {
+   "id": "spin",
+   "name": "Fırıl Dön",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Spin"
+  },
+  {
+   "id": "earthquake",
+   "name": "Sarsıntı",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Earthquake"
+  },
+  {
+   "id": "pop",
+   "name": "Pat Diye",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Pop"
+  },
+  {
+   "id": "spring",
+   "name": "Yaylı",
+   "group": "Hızlı",
+   "match": "AE.AE_Impact_Spring"
+  },
+  {
+   "id": "3d_flip",
+   "name": "Sayfa Gibi Dön",
+   "group": "3B",
+   "match": "AE.AE_Impact_3D_Flip"
+  },
+  {
+   "id": "spinback_3d",
+   "name": "Kapı Gibi Dön",
+   "group": "3B",
+   "match": "AE.AE_Custom_Impact_Spinback_3D"
+  },
+  {
+   "id": "3d_block",
+   "name": "Küp",
+   "group": "3B",
+   "match": "AE.AE_Impact_3D_Block"
+  },
+  {
+   "id": "3d_rotate",
+   "name": "Uzaklaşıp Dön",
+   "group": "3B",
+   "match": "AE.AE_Impact_3D_Rotate"
+  },
+  {
+   "id": "3d_blinds",
+   "name": "Jaluzi",
+   "group": "3B",
+   "match": "AE.AE_Impact_3D_Blinds"
+  },
+  {
+   "id": "page_peel",
+   "name": "Sayfa Çevir",
+   "group": "3B",
+   "match": "AE.AE_Impact_Page_Peel"
+  },
+  {
+   "id": "fold",
+   "name": "Katlan",
+   "group": "3B",
+   "match": "AE.AE_Impact_Fold"
+  },
+  {
+   "id": "fall",
+   "name": "Düşerek Geç",
+   "group": "3B",
+   "match": "AE.AE_Custom_Impact_Fall"
+  },
+  {
+   "id": "radial_wipe",
+   "name": "Daire Açılış",
+   "group": "Şekil",
+   "match": "AE.Impact_Radial_Wipe"
+  },
+  {
+   "id": "shape_flow",
+   "name": "Daire Kapan Aç",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Shape_Flow"
+  },
+  {
+   "id": "star_wipe",
+   "name": "Yıldız",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Star_Wipe"
+  },
+  {
+   "id": "frame",
+   "name": "Yuvarlak Çerçeve",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Frame"
+  },
+  {
+   "id": "clock_wipe",
+   "name": "Saat",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Clock_Wipe"
+  },
+  {
+   "id": "linear_wipe",
+   "name": "Çapraz Silme",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Linear_Wipe"
+  },
+  {
+   "id": "wipe",
+   "name": "Yumuşak Silme",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Wipe"
+  },
+  {
+   "id": "panelwipe",
+   "name": "Panel Silme",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_PanelWipe"
+  },
+  {
+   "id": "split",
+   "name": "Ortadan Yarıl",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Split"
+  },
+  {
+   "id": "slice",
+   "name": "Dilimler",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Slice"
+  },
+  {
+   "id": "stripes",
+   "name": "Çizgiler",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Stripes"
+  },
+  {
+   "id": "mosaic",
+   "name": "Mozaik",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Mosaic"
+  },
+  {
+   "id": "stretch_wipe",
+   "name": "Akarak Silme",
+   "group": "Şekil",
+   "match": "AE.AE_Impact_Stretch_Wipe"
+  },
+  {
+   "id": "glitch",
+   "name": "Dijital Bozulma",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Glitch"
+  },
+  {
+   "id": "vhs_damage",
+   "name": "Bozuk Kaset",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_VHS_Damage"
+  },
+  {
+   "id": "tv_power",
+   "name": "Televizyon Kapanışı",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_TV_Power"
+  },
+  {
+   "id": "film_roll",
+   "name": "Film Şeridi",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Film_Roll"
+  },
+  {
+   "id": "grunge",
+   "name": "Siyah Beyaz Eskitme",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Grunge"
+  },
+  {
+   "id": "solarize",
+   "name": "Kâğıt Yanığı",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Solarize"
+  },
+  {
+   "id": "phosphore",
+   "name": "Alev Kenarı",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Phosphore"
+  },
+  {
+   "id": "glass",
+   "name": "Cam Kırılması",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Glass"
+  },
+  {
+   "id": "liquid_distortion",
+   "name": "Sıvı",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Liquid_Distortion"
+  },
+  {
+   "id": "kaleido",
+   "name": "Kaleydoskop",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Kaleido"
+  },
+  {
+   "id": "mirror",
+   "name": "Ayna",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Mirror"
+  },
+  {
+   "id": "chaos",
+   "name": "Karmaşa",
+   "group": "Efektli",
+   "match": "AE.AE_Impact_Chaos"
   }
  ],
  "looks": [

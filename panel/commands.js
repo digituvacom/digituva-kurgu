@@ -6,9 +6,10 @@ const H = require("./host.js");
 const N = require("./names.js");
 const { createSequence, placeClips, STILL } = require("./place.js");
 const { motionFrames } = require("./motions.js");
+const { fxLayers } = require("./fx.js");
 const { ppro, fail, tickTime, toSeconds, ticksOf, secondsToTicks } = H;
 
-const VERSION = "1.3.1";
+const VERSION = "1.5.0";
 const LUMETRI_MATCH = "AE.ADBE Lumetri";
 const MARKER_TAG = "#DigituvaKurgu";
 const TEMPLATE_BIN = "Digituva Kurgu/Şablonlar";
@@ -120,11 +121,17 @@ async function timelineInfo(args) {
 }
 
 // ---------------------------------------------------------------- parameters
+/** Points and colours travel as plain data and become Premiere objects only when written. */
+function native(value) {
+  if (Array.isArray(value)) return new ppro.PointF(value[0], value[1]);
+  if (value && typeof value === "object") return new ppro.Color(value.red, value.green, value.blue, value.alpha == null ? 1 : value.alpha);
+  return value;
+}
 /** @param {import("@adobe/premierepro").ComponentParam} param @returns {any[]} actions that make `param` hold one constant value */
 function constantActions(param, value) {
   const actions = [];
-  if (param.isTimeVarying()) actions.push(param.createSetTimeVaryingAction(false));
-  actions.push(param.createSetValueAction(param.createKeyframe(value), true));
+  if (param.isTimeVarying()) actions.push(H.again(() => param.createSetTimeVaryingAction(false)));
+  actions.push(H.again(() => param.createSetValueAction(param.createKeyframe(native(value)), true)));
   return actions;
 }
 
@@ -135,12 +142,14 @@ function constantActions(param, value) {
  */
 function keyframeActions(param, frames, origin) {
   const actions = [];
-  if (param.isTimeVarying()) actions.push(param.createSetTimeVaryingAction(false));
-  actions.push(param.createSetTimeVaryingAction(true));
+  if (param.isTimeVarying()) actions.push(H.again(() => param.createSetTimeVaryingAction(false)));
+  actions.push(H.again(() => param.createSetTimeVaryingAction(true)));
   for (const [offset, value] of frames) {
-    const key = param.createKeyframe(value);
-    key.position = tickTime(origin + offset);
-    actions.push(param.createAddKeyframeAction(key));
+    actions.push(H.again(() => {
+      const key = param.createKeyframe(native(value));
+      key.position = tickTime(origin + offset);
+      return param.createAddKeyframeAction(key);
+    }));
   }
   return actions;
 }
@@ -166,13 +175,13 @@ async function assertNormalSpeed(item, what) {
 }
 
 /** Compare stored keyframes with the plan; delete extras Premiere added by itself. */
-function checkKeyframes(timeline, param, frames, origin) {
+async function checkKeyframes(timeline, param, frames, origin) {
   const near = (t) => frames.some(([offset]) => Math.abs(t - origin - offset) <= timeline.tpf / 2);
   const read = () => H.locked(timeline.project, () => Array.from(param.getKeyframeListAsTickTimes() || []).map(ticksOf));
   let times = read();
   const extra = times.filter((t) => !near(t));
   if (extra.length) {
-    H.commit(timeline.project, "Fazla anahtar kareleri sil", () => extra.map((t) => param.createRemoveKeyframeAction(tickTime(t), true)));
+    await H.commitOne(timeline.project, "Fazla anahtar kareleri sil", () => extra.map((t) => param.createRemoveKeyframeAction(tickTime(t), true)));
     times = read();
   }
   return times.length === frames.length && times.every(near);
@@ -180,6 +189,21 @@ function checkKeyframes(timeline, param, frames, origin) {
 
 // ---------------------------------------------------------------- colour
 const findLumetri = async (project, item) => (await H.componentsOf(project, item)).find((c) => c.matchName === LUMETRI_MATCH) || null;
+
+/** Job that adds effects to the end of a clip's chain. The effects are made last, right before they are used. */
+async function appendJob(timeline, entry, names) {
+  /** @type {any} */ let chain; /** @type {any[]} */ let parts = [];
+  const load = async () => {
+    chain = await entry.item.getComponentChain(); parts = [];
+    for (const name of names) {
+      const part = await ppro.VideoFilterFactory.createComponent(name);
+      if (!part) fail("EFFECT_NOT_FOUND", `Premiere "${name.replace(/^AE\.(ADBE )?/, "")}" efektini hazırlayamadı.`);
+      parts.push(part);
+    }
+  };
+  await load();
+  return { build: () => parts.map((x) => H.again(() => chain.createAppendComponentAction(x))), renew: async () => { await timeline.renew(entry); await load(); } };
+}
 
 async function setColor(args) {
   const timeline = await H.openTimeline(args);
@@ -190,23 +214,18 @@ async function setColor(args) {
     const values = item.params;
     if (!values || typeof values !== "object" || !Object.keys(values).length) fail("INVALID_ARGUMENT", "Renk ayarı (params) boş.");
     for (const key of Object.keys(values)) H.num(values[key], key);
-    const { item: clip } = await clipAt(timeline, item);
-    targets.push({ clip, values, result });
-    if (!(await findLumetri(project, clip))) {
-      const chain = await clip.getComponentChain();
-      const effect = await ppro.VideoFilterFactory.createComponent(LUMETRI_MATCH);
-      if (!effect) fail("EFFECT_NOT_FOUND", "Bu Premiere kurulumunda Lumetri Color efekti bulunamadı.");
-      adds.push({ result, error: null, build: () => [chain.createAppendComponentAction(effect)] });
-    }
+    const entry = await clipAt(timeline, item);
+    targets.push({ entry, values, result });
+    if (!(await findLumetri(project, entry.item))) adds.push({ result, error: null, ...await appendJob(timeline, entry, [LUMETRI_MATCH]) });
   });
-  let undoSteps = H.commitMany(project, "Lumetri ekle", adds);
+  let undoSteps = await H.commitMany(project, "Lumetri ekle", adds);
   settle(adds);
 
   /** @type {any[]} */ const jobs = [];
   for (const target of targets) {
     if (target.result.error) continue;
     try {
-      const lumetri = await findLumetri(project, target.clip);
+      const lumetri = await findLumetri(project, target.entry.item);
       if (!lumetri) fail("EFFECT_NOT_FOUND", "Lumetri klibe eklenmiş görünmüyor.");
       const found = N.resolveLumetri(H.paramsOf(project, lumetri.component));
       const writes = [];
@@ -215,10 +234,10 @@ async function setColor(args) {
         else target.result.missingParams.push(key);
       }
       if (!writes.length) fail("PARAMS_NOT_FOUND", "İstenen renk ayarlarının hiçbiri Lumetri'de bulunamadı. Paneldeki Tanılama ile ayar adlarını kopyalayın.");
-      jobs.push({ result: target.result, writes, error: null, build: () => writes.reduce((all, w) => all.concat(constantActions(w.param, w.value)), /** @type {any[]} */ ([])) });
+      jobs.push({ result: target.result, writes, error: null, renew: () => timeline.renewWrites(target.entry, writes), build: () => writes.reduce((all, w) => all.concat(constantActions(w.param, w.value)), /** @type {any[]} */ ([])) });
     } catch (error) { reject(target.result, error); }
   }
-  undoSteps += H.commitMany(project, "Renk ayarı", jobs);
+  undoSteps += await H.commitMany(project, "Renk ayarı", jobs);
   settle(jobs);
   for (const job of jobs) {
     if (job.error) continue;
@@ -286,7 +305,7 @@ async function insertTemplate(args) {
     return { track, start: placed.start, end: placed.end, undoSteps: reply.undoSteps };
   }
   // Library files are silent and used whole, so no marks and no sound have to be handled.
-  H.commit(project, "Şablon ekle", () => [timeline.editor.createOverwriteItemAction(item, tickTime(from), track, 0)]);
+  await H.commitOne(project, "Şablon ekle", () => [timeline.editor.createOverwriteItemAction(item, tickTime(from), track, 0)]);
   timeline.refresh();
   const entry = timeline.at(await timeline.items("video", track), from);
   if (!entry) fail("NOT_PLACED", `Şablon V${track + 1} parçasında görünmüyor.`);
@@ -323,6 +342,83 @@ async function applyToSelection(args) {
   return addTransitions({ sequence: args.sequence, items: entries.map((e) => ({ ...target(e), edge: args.edge, type: args.transition, duration: length(e) })) });
 }
 
+/**
+ * One-click effect: Premiere's own effects on the selected clips themselves, no extra layer.
+ * Either everything a preset needs is written, or its effects are taken off the clip again.
+ */
+async function applyFx(args) {
+  const timeline = await H.openTimeline(args), { project } = timeline, entries = await selectedEntries(timeline);
+  const id = H.str(args.id, "id"), frame = H.ticksToSeconds(timeline.tpf), size = await timeline.sequence.getFrameSize();
+  const installed = new Set(Array.from((await ppro.VideoFilterFactory.getMatchNames()) || []));
+  let undoSteps = 0;
+  const results = [];
+  for (const entry of entries) {
+    /** @type {any} */ const result = { track: entry.track, start: toSeconds(entry.start), ok: false };
+    results.push(result);
+    let before = 0, added = false;
+    try {
+      const layers = fxLayers(id, { duration: H.ticksToSeconds(entry.end - entry.start), frame }, (effect) => installed.has(effect));
+      if (!layers) fail("UNKNOWN_EFFECT", `"${id}" adında bir efekt yok.`);
+      const missing = layers.find((l) => !installed.has(l.effect));
+      if (missing) fail("EFFECT_NOT_FOUND", `Bu efekt sizin Premiere sürümünüzde yok (${missing.effect.replace(/^AE\.(ADBE )?/, "").replace(/^Impact_(.*)_FX$/, "Film Impact $1").replace(/_/g, " ")}).`);
+      if (layers.some((l) => (l.params || []).some((x) => x.keys) || Object.values(l.lumetri || {}).some(Array.isArray))) await assertNormalSpeed(entry.item, "hareketli efekt");
+      before = (await H.componentsOf(project, entry.item)).length;
+      const append = await appendJob(timeline, entry, layers.map((l) => l.effect));
+      await H.commitOne(project, "Efekt ekle", append.build, append.renew);
+      undoSteps++; added = true;
+      const now = await H.componentsOf(project, entry.item);
+      if (now.length !== before + layers.length) fail("NOT_VERIFIED", "Efekt klipte görünmüyor.");
+      const origin = ticksOf(await entry.item.getInPoint()), writes = [];
+      for (let i = 0; i < layers.length; i++) writes.push(...await fxWrites(H.paramsOf(project, now[before + i].component), layers[i], timeline, size));
+      if (writes.length) {
+        await H.commitOne(project, "Efekt ayarı", () => writes.reduce((all, w) => all.concat(w.frames ? keyframeActions(w.param, w.frames, origin) : constantActions(w.param, w.value)), /** @type {any[]} */ ([])), () => timeline.renewWrites(entry, writes));
+        undoSteps++;
+        await verifyWrites(timeline, [{ result, writes, origin, error: null }]);
+        if (!result.ok) throw Object.assign(new Error(result.error), { code: result.code, told: true });
+      }
+      result.ok = true;
+    } catch (error) {
+      if (!error.told) reject(result, error);
+      if (added) {
+        try {
+          /** @type {any} */ let chain; /** @type {any[]} */ let extra = [];
+          const load = async () => { extra = (await H.componentsOf(project, entry.item)).slice(before); chain = await entry.item.getComponentChain(); };
+          await load();
+          await H.commitOne(project, "Yarım efekti geri al", () => extra.map((x) => chain.createRemoveComponentAction(x.component)), async () => { await timeline.renew(entry); await load(); });
+          undoSteps++;
+        } catch (_) { result.error += " Yarım kalan efekti Ctrl+Z ile geri alın."; }
+      }
+    }
+  }
+  return { results, undoSteps };
+}
+/** Values of one layer, matched to the parameters Premiere really has. */
+async function fxWrites(params, layer, timeline, size) {
+  const wanted = [];
+  if (layer.lumetri) {
+    const found = N.resolveLumetri(params);
+    for (const key of Object.keys(layer.lumetri)) { const v = layer.lumetri[key]; wanted.push({ name: key, target: found[key], ...(Array.isArray(v) ? { keys: v } : { value: v }) }); }
+  }
+  for (const want of layer.params || []) {
+    const named = params.filter((x) => N.fold(x.name) === N.fold(want.name));
+    wanted.push({ ...want, target: named[0] || params.find((x) => x.index === want.index) || null });
+  }
+  const writes = [];
+  for (const want of wanted) {
+    if (!want.target) fail("PARAMS_NOT_FOUND", `Efektin "${want.name}" ayarı bu Premiere sürümünde bulunamadı.`);
+    const now = await H.readParam(want.target.param), sample = want.keys ? want.keys[0][1] : want.value;
+    const kind = (v) => (Array.isArray(v) ? "point" : typeof v);
+    if (kind(now) !== kind(sample)) {
+      if (kind(sample) === "boolean") continue; // a nicety, not worth failing for
+      fail("PARAMS_NOT_FOUND", `Efektin "${want.name}" ayarı bu Premiere sürümünde farklı.`);
+    }
+    const pixels = Array.isArray(now) && now.some((v) => Math.abs(v) > 8);
+    const convert = (v) => (Array.isArray(v) ? [pixels ? v[0] * size.width : v[0], pixels ? v[1] * size.height : v[1]] : v);
+    writes.push({ key: want.name, param: want.target.param, value: want.keys ? null : convert(want.value), frames: want.keys ? readFrames(want.keys, want.name, convert, timeline) : null });
+  }
+  return writes;
+}
+
 /** One-click movement: keyframes are built around the clip's own size and position. */
 async function applyMotion(args) {
   const timeline = await H.openTimeline(args);
@@ -355,7 +451,7 @@ async function setTransform(args) {
   const size = await timeline.sequence.getFrameSize();
   /** @type {any[]} */ const jobs = [];
   const results = await each(args.items, "items", (i) => ({ track: i.track, start: i.start }), async (item, result) => {
-    const { item: clip } = await clipAt(timeline, item);
+    const entry = await clipAt(timeline, item), clip = entry.item;
     const frames = item.keyframes || {};
     for (const key of Object.keys(frames)) if (!["scale", "opacity", "position"].includes(key)) fail("INVALID_ARGUMENT", `"${key}" için anahtar kare desteklenmiyor.`);
     const need = (key) => item[key] != null || frames[key] != null;
@@ -379,7 +475,7 @@ async function setTransform(args) {
         convert = (v) => {
           if (!Array.isArray(v) || v.length !== 2) fail("INVALID_ARGUMENT", `"position" [x, y] olmalı (0-1 arası; orta 0.5, 0.5).`);
           const x = H.num(v[0], "position", -10, 10), y = H.num(v[1], "position", -10, 10);
-          return new ppro.PointF(pixels ? x * size.width : x, pixels ? y * size.height : y);
+          return [pixels ? x * size.width : x, pixels ? y * size.height : y];
         };
       }
       writes.push({
@@ -389,11 +485,11 @@ async function setTransform(args) {
     }
     if (!writes.length) fail("INVALID_ARGUMENT", "Değiştirilecek bir ayar verilmedi.");
     jobs.push({
-      result, writes, origin, error: null,
+      result, writes, origin, error: null, renew: () => timeline.renewWrites(entry, writes),
       build: () => writes.reduce((all, w) => all.concat(w.frames ? keyframeActions(w.param, w.frames, origin) : constantActions(w.param, w.value)), /** @type {any[]} */ ([])),
     });
   });
-  const undoSteps = H.commitMany(project, "Konum ve ölçek", jobs);
+  const undoSteps = await H.commitMany(project, "Konum ve ölçek", jobs);
   settle(jobs);
   await verifyWrites(timeline, jobs);
   return { results, undoSteps };
@@ -405,7 +501,7 @@ async function verifyWrites(timeline, jobs) {
     try {
       const wrong = [];
       for (const w of job.writes) {
-        const good = w.frames ? checkKeyframes(timeline, w.param, w.frames, job.origin) : H.sameValue(await H.readParam(w.param), H.plain(w.value), w.tolerance);
+        const good = w.frames ? await checkKeyframes(timeline, w.param, w.frames, job.origin) : H.sameValue(await H.readParam(w.param), H.plain(w.value), w.tolerance);
         if (!good) wrong.push(w.key);
       }
       if (wrong.length) fail("NOT_VERIFIED", `Premiere şu ayarları istenen gibi saklamadı: ${wrong.join(", ")}.`);
@@ -424,8 +520,8 @@ async function setBlend(args) {
     if (mode === "add") mode = "lineardodge";
     const value = N.BLEND_MODES.indexOf(mode);
     if (value < 0) fail("INVALID_ARGUMENT", `"${item.mode}" karışım modu tanınmıyor.`);
-    const { item: clip } = await timeline.find("video", item.track, item.start);
-    const target = N.pick(await intrinsic(project, clip, "Opacity"), N.OPACITY.blend);
+    const entry = await timeline.find("video", item.track, item.start);
+    const target = N.pick(await intrinsic(project, entry.item, "Opacity"), N.OPACITY.blend);
     if (!target) fail("UNSUPPORTED", "Karışım modu bu Premiere sürümünde eklentiye açık değil. Efekt Denetimleri > Opaklık > Karışım Modu bölümünden elle seçin.");
     const now = await H.readParam(target.param);
     if (!Number.isInteger(now) || now < 0 || now >= N.BLEND_MODES.length) {
@@ -434,9 +530,9 @@ async function setBlend(args) {
     // An untouched clip reads 18 (Normal). Anything else may be an earlier edit.
     result.tableConfirmed = now === normal;
     const writes = [{ key: "mode", param: target.param, value, frames: null }];
-    jobs.push({ result, writes, error: null, build: () => constantActions(target.param, value) });
+    jobs.push({ result, writes, error: null, renew: () => timeline.renewWrites(entry, writes), build: () => constantActions(writes[0].param, value) });
   });
-  const undoSteps = H.commitMany(project, "Karışım modu", jobs);
+  const undoSteps = await H.commitMany(project, "Karışım modu", jobs);
   settle(jobs);
   await verifyWrites(timeline, jobs);
   return { results, undoSteps };
@@ -456,15 +552,23 @@ async function addTransitions(args) {
     const entry = await clipAt(timeline, item);
     const duration = Math.max(tpf, timeline.snap(H.num(item.duration, "duration", 0.01, 60)));
     if (duration > entry.end - entry.start) fail("INVALID_ARGUMENT", `Geçiş süresi (${item.duration} sn) klipten uzun.`);
-    const transition = await ppro.TransitionFactory.createVideoTransition(matchName);
-    if (!transition) fail("TRANSITION_NOT_FOUND", `Premiere "${matchName}" geçişini hazırlayamadı.`);
-    const options = new ppro.AddTransitionOptions();
-    options.setApplyToStart(item.edge === "start");
-    options.setDuration(tickTime(duration));
     if (await lacksHandles(timeline, item.track, entry, item.edge, duration)) result.warning = "Kesmenin iki yanında yeterli yedek görüntü yok; Premiere geçişte son ya da ilk kareyi dondurur. Süreyi kısaltın.";
-    jobs.push({ result, error: null, track: item.track, at: item.edge === "start" ? entry.start : entry.end, build: () => [entry.item.createAddVideoTransitionAction(transition, options)] });
+    /** @type {any} */ let transition;
+    const load = async () => { transition = await ppro.TransitionFactory.createVideoTransition(matchName); };
+    await load();
+    if (!transition) fail("TRANSITION_NOT_FOUND", `Premiere "${matchName}" geçişini hazırlayamadı.`);
+    jobs.push({
+      result, error: null, track: item.track, at: item.edge === "start" ? entry.start : entry.end,
+      renew: async () => { await timeline.renew(entry); await load(); },
+      build: () => {
+        const options = new ppro.AddTransitionOptions();
+        options.setApplyToStart(item.edge === "start");
+        options.setDuration(tickTime(duration));
+        return [entry.item.createAddVideoTransitionAction(transition, options)];
+      },
+    });
   });
-  const undoSteps = H.commitMany(project, "Geçiş ekle", jobs);
+  const undoSteps = await H.commitMany(project, "Geçiş ekle", jobs);
   settle(jobs);
   const spans = new Map();
   for (const job of jobs) {
@@ -504,16 +608,22 @@ async function addEffect(args) {
   let undoSteps = 0;
   const results = await each(args.items, "items", (i) => ({ track: i.track, start: i.start, effect: i.effect, missingParams: [] }), async (item, result) => {
     const kind = H.kindOf(item.kind), name = H.str(item.effect, "effect");
-    const { item: clip } = await timeline.find(kind, item.track, item.start);
+    const entry = await timeline.find(kind, item.track, item.start);
     if (kind === "video" && !videoNames.includes(name)) fail("EFFECT_NOT_FOUND", `"${name}" efekti bu Premiere kurulumunda yok. Adları list_effects ile alın.`);
     if (kind === "audio" && !Array.from(await ppro.AudioFilterFactory.getDisplayNames()).includes(name)) fail("EFFECT_NOT_FOUND", `"${name}" ses efekti bu Premiere kurulumunda yok.`);
-    const effect = kind === "video" ? await ppro.VideoFilterFactory.createComponent(name) : await ppro.AudioFilterFactory.createComponentByDisplayName(name, clip);
-    if (!effect) fail("EFFECT_NOT_FOUND", `Premiere "${name}" efektini hazırlayamadı.`);
-    const chain = await clip.getComponentChain();
-    const before = (await H.componentsOf(project, clip)).length;
-    H.commit(project, "Efekt ekle", () => [chain.createAppendComponentAction(effect)]);
+    const before = (await H.componentsOf(project, entry.item)).length;
+    if (kind === "video") {
+      const append = await appendJob(timeline, entry, [name]);
+      await H.commitOne(project, "Efekt ekle", append.build, append.renew);
+    } else {
+      /** @type {any} */ let chain; /** @type {any} */ let effect;
+      const load = async () => { chain = await entry.item.getComponentChain(); effect = await ppro.AudioFilterFactory.createComponentByDisplayName(name, entry.item); };
+      await load();
+      if (!effect) fail("EFFECT_NOT_FOUND", `Premiere "${name}" efektini hazırlayamadı.`);
+      await H.commitOne(project, "Efekt ekle", () => [chain.createAppendComponentAction(effect)], async () => { await timeline.renew(entry); await load(); });
+    }
     undoSteps++;
-    const after = await H.componentsOf(project, clip);
+    const after = await H.componentsOf(project, entry.item);
     if (after.length !== before + 1) fail("NOT_VERIFIED", "Efekt klipte görünmüyor.");
     const values = item.params || {};
     if (Object.keys(values).length) {
@@ -527,7 +637,7 @@ async function addEffect(args) {
         else result.missingParams.push(key);
       }
       if (writes.length) {
-        H.commit(project, "Efekt ayarı", () => writes.reduce((all, w) => all.concat(constantActions(w.param, w.value)), /** @type {any[]} */ ([])));
+        await H.commitOne(project, "Efekt ayarı", () => writes.reduce((all, w) => all.concat(constantActions(w.param, w.value)), /** @type {any[]} */ ([])), () => timeline.renewWrites(entry, writes));
         undoSteps++;
         const job = { result, writes, error: null };
         await verifyWrites(timeline, [job]);
@@ -542,8 +652,8 @@ async function addEffect(args) {
 
 function nativeValue(value, name) {
   if (["number", "string", "boolean"].includes(typeof value)) return value;
-  if (Array.isArray(value) && value.length === 2) return new ppro.PointF(H.num(value[0], name), H.num(value[1], name));
-  if (value && typeof value === "object" && "red" in value) return new ppro.Color(value.red, value.green, value.blue, value.alpha == null ? 1 : value.alpha);
+  if (Array.isArray(value) && value.length === 2) return [H.num(value[0], name), H.num(value[1], name)];
+  if (value && typeof value === "object" && "red" in value) return value;
   return fail("INVALID_ARGUMENT", `"${name}" için desteklenmeyen değer.`);
 }
 
@@ -587,7 +697,7 @@ async function setVolume(args) {
   /** @type {any[]} */ const jobs = [];
   let confirmed = false;
   const results = await each(args.items, "items", (i) => ({ track: i.track, start: i.start }), async (item, result) => {
-    const { item: clip } = await timeline.find("audio", item.track, item.start);
+    const entry = await timeline.find("audio", item.track, item.start), clip = entry.item;
     const volume = (await H.componentsOf(project, clip)).find((c) => VOLUME_MATCH.test(c.matchName));
     const target = volume && N.pick(H.paramsOf(project, volume.component), N.LEVEL);
     if (!target) fail("PARAMS_NOT_FOUND", "Klipte Ses Düzeyi (Volume > Level) ayarı bulunamadı.");
@@ -602,12 +712,13 @@ async function setVolume(args) {
     if (frames) await assertNormalSpeed(clip, "ses anahtar karesi");
     const origin = ticksOf(await clip.getInPoint());
     const value = frames ? null : convert(item.db);
+    const writes = [{ key: "db", param: target.param, value, frames, tolerance: 1e-5 }];
     jobs.push({
-      result, origin, error: null, writes: [{ key: "db", param: target.param, value, frames, tolerance: 1e-5 }],
-      build: () => (frames ? keyframeActions(target.param, frames, origin) : constantActions(target.param, value)),
+      result, origin, error: null, writes, renew: () => timeline.renewWrites(entry, writes),
+      build: () => (frames ? keyframeActions(writes[0].param, frames, origin) : constantActions(writes[0].param, value)),
     });
   });
-  const undoSteps = H.commitMany(project, "Ses düzeyi", jobs);
+  const undoSteps = await H.commitMany(project, "Ses düzeyi", jobs);
   settle(jobs);
   await verifyWrites(timeline, jobs);
   return {
@@ -681,11 +792,11 @@ async function trim(args) {
   let undoSteps = 0;
   try {
     if (park) { await moveAll(timeline, targets, park); undoSteps++; }
-    H.commit(project, "Kırp", () => targets.reduce((all, t) => {
+    await H.commitOne(project, "Kırp", () => targets.reduce((all, t) => {
       if (head) all.push(t.item.createSetStartAction(tickTime(trimmedStart + park)));
       if (tail) all.push(t.item.createSetEndAction(tickTime(trimmedEnd + park)));
       return all;
-    }, /** @type {any[]} */ ([])));
+    }, /** @type {any[]} */ ([])), () => renewAll(timeline, targets));
     if (head || tail) undoSteps++;
     await relocate(timeline, targets, trimmedStart + park);
     if (shift - park) { await moveAll(timeline, targets, shift - park); undoSteps++; }
@@ -721,9 +832,10 @@ async function parkingOffset(timeline, start, room) {
   const end = ticksOf(await timeline.sequence.getEndTime());
   return timeline.snap(toSeconds(end) + 60) + H.snapTicks(room, timeline.tpf) + timeline.tpf - start;
 }
+const renewAll = async (timeline, entries) => { for (const e of entries) await timeline.renew(e); };
 /** @param {any} timeline @param {import("./host.js").Entry[]} targets */
 async function moveAll(timeline, targets, by) {
-  H.commit(timeline.project, "Taşı", () => targets.map((t) => t.item.createMoveAction(tickTime(by))));
+  await H.commitOne(timeline.project, "Taşı", () => targets.map((t) => t.item.createMoveAction(tickTime(by))), () => renewAll(timeline, targets));
   await relocate(timeline, targets, targets[0].start + by);
 }
 /** Track items may be replaced by an edit; look each one up again by position. */
@@ -831,7 +943,7 @@ async function split(args) {
   /** @type {any} */ const editor = timeline.editor;
   if ("createRazorTrackAction" in editor) {
     const media = ppro.Constants.MediaType;
-    H.commit(project, "Böl", () => targets.map((t) => editor.createRazorTrackAction(t.kind === "video" ? media.VIDEO : media.AUDIO, t.track, tickTime(at), false, media.VIDEO)));
+    await H.commitOne(project, "Böl", () => targets.map((t) => editor.createRazorTrackAction(t.kind === "video" ? media.VIDEO : media.AUDIO, t.track, tickTime(at), false, media.VIDEO)));
     try { return await done(1, "razor"); } catch (error) { return halfDone(error, 1); }
   }
 
@@ -851,7 +963,7 @@ async function split(args) {
       // Cloning a linked clip may bring its partner along.
       let copy = timeline.at(await timeline.items(t.kind, t.track), S + offset);
       if (!copy) {
-        H.commit(project, "Böl (kopya)", () => [timeline.editor.createCloneTrackItemAction(t.item, tickTime(offset), 0, 0, false, false)]);
+        await H.commitOne(project, "Böl (kopya)", () => [timeline.editor.createCloneTrackItemAction(t.item, tickTime(offset), 0, 0, false, false)], () => timeline.renew(t));
         undoSteps++;
         timeline.refresh();
         copy = timeline.at(await timeline.items(t.kind, t.track), S + offset);
@@ -860,10 +972,10 @@ async function split(args) {
       copies.push({ ...copy });
     }
     await relocate(timeline, targets, S);
-    H.commit(project, "Böl (kırp)", () => [
+    await H.commitOne(project, "Böl (kırp)", () => [
       ...copies.map((c) => c.item.createSetStartAction(tickTime(at + offset))),
       ...targets.map((t) => t.item.createSetEndAction(tickTime(at))),
-    ]);
+    ], () => renewAll(timeline, [...copies, ...targets]));
     undoSteps++;
     await relocate(timeline, copies, at + offset);
     await moveAll(timeline, copies, -offset);
@@ -893,7 +1005,7 @@ async function addMarkers(args) {
     const name = String(item.name || "Digituva"), comment = `${item.comment ? `${item.comment}\n` : ""}${MARKER_TAG}`;
     jobs.push({ result, time, name, color, error: null, build: () => [markers.createAddMarkerAction(name, ppro.Marker.MARKER_TYPE_COMMENT, tickTime(time), tickTime(duration), comment)] });
   });
-  let undoSteps = H.commitMany(project, "İşaret ekle", jobs);
+  let undoSteps = await H.commitMany(project, "İşaret ekle", jobs);
   settle(jobs);
   // Colour can only be set on a marker that already exists.
   const fresh = read().filter((m) => { const left = old.get(key(m)) || 0; if (left) old.set(key(m), left - 1); return !left; });
@@ -909,7 +1021,7 @@ async function addMarkers(args) {
       paints.push({ result: job.result, marker, index, error: null, build: () => [marker.createSetColorByIndexAction(index)] });
     }
   }
-  undoSteps += H.commitMany(project, "İşaret rengi", paints);
+  undoSteps += await H.commitMany(project, "İşaret rengi", paints);
   for (const p of paints) if (p.error || p.marker.getColorIndex() !== p.index) p.result.warning = "İşaret eklendi ama rengi değişmedi.";
   return { results, added: results.filter((r) => r.ok).length, undoSteps };
 }
@@ -920,7 +1032,7 @@ async function clearMarkers(args) {
   const markers = await ppro.Markers.getMarkers(timeline.sequence);
   const read = () => H.locked(timeline.project, () => Array.from(markers.getMarkers() || []).filter((m) => !onlyOurs || String(m.getComments() || "").includes(MARKER_TAG)));
   const doomed = read();
-  if (doomed.length) H.commit(timeline.project, "İşaretleri temizle", () => doomed.map((m) => markers.createRemoveMarkerAction(m)));
+  if (doomed.length) await H.commitOne(timeline.project, "İşaretleri temizle", () => doomed.map((m) => markers.createRemoveMarkerAction(m)));
   const left = read().length;
   if (left) fail("NOT_VERIFIED", `${left} işaret silinemedi.`);
   return { removed: doomed.length, undoSteps: doomed.length ? 1 : 0 };
@@ -1066,11 +1178,12 @@ const commands = {
   list_effects: listEffects, dump_effect_params: dumpEffectParams, set_volume: setVolume, mute_track: muteTrack,
   trim, move, remove, split, add_markers: addMarkers, clear_markers: clearMarkers,
   export_frame: exportFrame, export_sequence: exportSequence, set_playhead: setPlayhead, save_project: saveProject, diagnostics,
-  template_target: templateTarget, insert_template: insertTemplate, stash_template: stashTemplate, apply_to_selection: applyToSelection, apply_motion: applyMotion,
+  template_target: templateTarget, insert_template: insertTemplate, stash_template: stashTemplate, apply_to_selection: applyToSelection, apply_motion: applyMotion, apply_fx: applyFx,
 };
 
 /** Never throws. @returns {Promise<{ok:true,result:any}|{ok:false,error:string,code:string}>} */
 async function run(cmd, args) {
+  H.waits.until = Date.now() + 24000; // the Claude side stops listening after 38 s
   try {
     if (!Object.prototype.hasOwnProperty.call(commands, cmd)) fail("UNKNOWN_COMMAND", `Panel "${cmd}" komutunu tanımıyor. Eklentiyi güncelleyin.`);
     return { ok: true, result: await commands[cmd](args || {}) };

@@ -20,6 +20,7 @@ function setup(options, files = new Map()) {
   const load = Module._load;
   Module._load = function (id, ...rest) { return id === "premierepro" ? host.ppro : id === "uxp" ? uxp : load.call(this, id, ...rest); };
   const api = require("../commands.js");
+  if (options && options.lose) require("../host.js").waits.ms = [1, 1, 1, 1, 1, 1];
   Module._load = load;
   // commands.js asks for uxp lazily
   const run = async (cmd, args) => { Module._load = function (id, ...rest) { return id === "premierepro" ? host.ppro : id === "uxp" ? uxp : load.call(this, id, ...rest); }; try { return await api.run(cmd, args); } finally { Module._load = load; } };
@@ -42,7 +43,7 @@ function wedding(options, files) {
 const spans = (track) => track.items.slice().sort((x, y) => x.start - y.start).map((i) => [i.start / T, i.end / T, i.in / T]);
 
 test("ping works with and without a project", async () => {
-  assert.deepEqual(await wedding().ok("ping"), { version: "1.3.1", host: "27.0.0", projectName: "Düğün.prproj", sequenceName: "Kurgu" });
+  assert.deepEqual(await wedding().ok("ping"), { version: "1.5.0", host: "27.0.0", projectName: "Düğün.prproj", sequenceName: "Kurgu" });
   const none = setup({ noProject: true });
   assert.equal((await none.ok("ping")).projectName, null);
   await none.bad("project_info", {}, "NO_PROJECT");
@@ -262,7 +263,7 @@ test("add_transitions resolves friendly names and verifies", async () => {
 test("effects: list, add, dump", async () => {
   const s = wedding();
   s.host.put(s.seq, "video", 0, s.m.a, 0, 5); s.host.put(s.seq, "audio", 0, s.m.a, 0, 5);
-  assert.equal((await s.ok("list_effects")).transitions.length, 6);
+  assert.equal((await s.ok("list_effects")).transitions.length, 7);
   const effect = "PR.ADBE Gamma Correction";
   const r = await s.ok("add_effect", { items: [{ track: 0, start: 0, effect, params: { gamma: 7, "#2": 9 } }, { track: 0, start: 0, effect: "yok" }, { track: 0, start: 0, effect, params: { Same: 1 } }, { track: 0, start: 0, kind: "audio", effect: "DeNoise", params: { Amount: 0.2 } }] });
   assert.deepEqual(r.results.map((x) => x.code || "ok"), ["ok", "EFFECT_NOT_FOUND", "AMBIGUOUS_PARAM", "ok"]);
@@ -448,6 +449,27 @@ test("transitions Premiere 25.6 cannot list are not reported as a failure", asyn
   assert.equal(r.ok, true, r.error); assert.match(r.warning, /gözle/);
 });
 
+test("library: effects are Premiere's own, on the clip itself, and never half applied", async () => {
+  const { FX, fxLayers } = require("../fx.js");
+  for (const fx of FX) for (const rename of [{}, { Blurriness: "Yumuşaklık", "Wave Height": "Wellenhöhe", "Horizontal Blocks": "Bloques" }]) {
+    const s = wedding({ rename }); s.host.put(s.seq, "video", 0, s.m.a, 0, 4, 10); s.host.put(s.seq, "video", 0, s.m.b, 4, 4.2, 5);
+    const clips = s.seq.video[0].items; for (const i of clips) i.selected = true;
+    const r = await s.ok("apply_fx", { id: fx.id });
+    assert.deepEqual(r.results.map((x) => x.error || x.ok), [true, true], fx.id);
+    assert.equal(s.seq.video[1].items.length, 0); assert.equal(clips.length, 2); // no layer was added
+    assert.deepEqual(clips[0].components.slice(2).map((c) => c.matchName), fxLayers(fx.id, { duration: 4, frame: 0.04 }).map((l) => l.effect));
+  }
+  const s = wedding(); s.host.put(s.seq, "video", 0, s.m.a, 0, 4, 10); const [clip] = s.seq.video[0].items;
+  await s.bad("apply_fx", { id: "ruya" }, "NO_SELECTION"); clip.selected = true;
+  await s.ok("apply_fx", { id: "netleserek-basla" });
+  const keys = clip.components[2].params[0].keys; assert.deepEqual([keys[0].at / T, keys[0].v, keys.at(-1).v], [10, 90, 0]); assert.equal(clip.components[2].params[2].value, true);
+  assert.match((await s.ok("apply_fx", { id: "yok" })).results[0].error, /yok/); assert.equal(clip.components.length, 3);
+  const old = wedding({ withoutEffects: ["AE.ADBE Noise2"] }); old.host.put(old.seq, "video", 0, old.m.a, 0, 4, 10); const [c2] = old.seq.video[0].items; c2.selected = true;
+  assert.match((await old.ok("apply_fx", { id: "eski-kaset" })).results[0].error, /sürümünüzde yok/); assert.equal(c2.components.length, 2);
+  const odd = wedding({ lumetriNames: ["Bilinmeyen"] }); odd.host.put(odd.seq, "video", 0, odd.m.a, 0, 4, 10); const [c3] = odd.seq.video[0].items; c3.selected = true;
+  assert.equal((await odd.ok("apply_fx", { id: "ruya" })).results[0].ok, false); assert.equal(c3.components.length, 2); // taken off again
+});
+
 test("library: a big project does not slow a click down", async () => {
   for (const noSelectionApi of [false, true]) {
     const s = setup({ noSelectionApi }), seq = s.host.addSequence("Büyük"), file = "C:\\şablon\\Kar.mov";
@@ -463,9 +485,43 @@ test("library: a big project does not slow a click down", async () => {
   }
 });
 
+test("Premiere 27 loses objects for a while: the step is repeated, never doubled", async () => {
+  {
+    const at = (s) => [{ track: 0, start: 0 }, { track: 0, start: 4 }].map((x) => ({ ...x }));
+    const jobs = {
+      set_transform: (s) => ({ items: at(s).map((x) => ({ ...x, scale: 120, keyframes: { position: [[0, [0.4, 0.5]], [1, [0.6, 0.5]]] } })) }),
+      set_color: (s) => ({ items: at(s).map((x) => ({ ...x, params: { exposure: 1 } })) }),
+      add_effect: (s) => ({ items: at(s).map((x) => ({ ...x, effect: "AE.ADBE Tint", params: { "Amount to Tint": 40 } })) }),
+      add_transitions: (s) => ({ items: [{ track: 0, start: 4, edge: "start", type: "AE.AE_Impact_Glitch", duration: 0.5 }] }),
+      apply_fx: () => ({ id: "nostalji" }), apply_motion: () => ({ id: "darbe" }), move: () => ({ track: 0, start: 4, to: 20 }), trim: () => ({ track: 0, start: 4, newOut: 13 }),
+    };
+    for (const [cmd, args] of Object.entries(jobs)) for (const pattern of ["first", "often"]) {
+      let n = 0; const s = wedding({ lose: () => (pattern === "first" ? n++ < 6 : n++ % 5 === 0 && n < 60) });
+      s.host.put(s.seq, "video", 0, s.m.a, 0, 4, 10); s.host.put(s.seq, "video", 0, s.m.b, 4, 8, 10); for (const i of s.seq.video[0].items) i.selected = true;
+      const plain = wedding(); plain.host.put(plain.seq, "video", 0, plain.m.a, 0, 4, 10); plain.host.put(plain.seq, "video", 0, plain.m.b, 4, 8, 10); for (const i of plain.seq.video[0].items) i.selected = true;
+      const r = await s.ok(cmd, args(s)); await plain.ok(cmd, args(plain)); assert.ok(n > 1, cmd);
+      if (r.results) assert.deepEqual(r.results.map((x) => x.error || x.ok), r.results.map(() => true), `${cmd} ${pattern}`);
+      const picture = (x) => x.seq.video[0].items.map((i) => [i.start, i.end, i.components.map((c) => [c.matchName, c.params.map((p) => [p.varying, p.keys.map((k) => k.at)])])]);
+      assert.deepEqual(picture(s), picture(plain), `${cmd} ${pattern}`); assert.equal(s.seq.video[0].transitions.length, plain.seq.video[0].transitions.length);
+    }
+    const s = wedding({ lose: () => true }); s.host.put(s.seq, "video", 0, s.m.a, 0, 4, 10);
+    const r = await s.ok("set_transform", { items: [{ track: 0, start: 0, scale: 120 }] }); assert.match(r.results[0].error, /meşgul/); assert.equal(s.host.log.length, 0);
+  }
+});
+
+test("library: effects and transitions follow the installed Premiere", async () => {
+  const { fxFits } = require("../fx.js"), gone = ["AE.ADBE Motion Blur", "AE.ADBE Lens Flare"];
+  const s = wedding({ withoutEffects: gone }); s.host.put(s.seq, "video", 0, s.m.a, 0, 4, 10); const [clip] = s.seq.video[0].items; clip.selected = true;
+  assert.deepEqual((await s.ok("apply_fx", { id: "yatay-hiz" })).results.map((x) => x.error || x.ok), [true]);
+  const [blur] = clip.components.slice(-1); assert.equal(blur.matchName, "AE.Impact_Directional_Blur_FX"); assert.deepEqual([blur.params[2].value, blur.params[3].keys[0].v], [90, 100]);
+  assert.ok(fxFits("yatay-hiz", (e) => !gone.includes(e))); assert.ok(!fxFits("isik-sizintisi", (e) => !/Impact/.test(e))); assert.ok(fxFits("ruya", (e) => !/Impact/.test(e)));
+  const { TRANSITIONS } = require("../transitions.js"); assert.deepEqual(require("../library/catalog.js").transitions, TRANSITIONS);
+});
+
 test("library catalog, previews and drag payload", () => {
   const fs = require("node:fs"), catalog = require("../library/catalog.js"), { MOTIONS } = require("../motions.js");
   const { TABS, canDrag, dragPayload, weaken, fold } = require("../library.js");
+  assert.deepEqual(catalog.fx.map((m) => m.id), require("../fx.js").FX.map((m) => m.id), "run media/scripts/library.mjs");
   assert.deepEqual(catalog.motions.map((m) => m.id), MOTIONS.map((m) => m.id), "run media/scripts/library.mjs");
   for (const tab of TABS) { assert.ok(tab.items.length); assert.equal(new Set(tab.items.map((i) => i.id)).size, tab.items.length); for (const item of tab.items) for (const end of tab.still ? [""] : ["", "-film"]) assert.ok(fs.statSync(path.join(ROOT, "library", `${tab.image(item)}${end}.jpg`)).size > 500, item.id); }
   assert.deepEqual(["25.6.6", "26.5.0", "27.0.0", "28.1", "?"].map(canDrag), [false, false, true, true, false]);
@@ -478,7 +534,7 @@ test("library catalog, previews and drag payload", () => {
 test("every contract command exists, manifest and icons are complete", () => {
   const fs = require("node:fs");
   const { api } = setup();
-  const contract = "ping project_info import_files create_sequence place_clips timeline_info set_color set_transform set_blend add_transitions add_effect list_effects dump_effect_params set_volume mute_track trim move remove split add_markers clear_markers export_frame export_sequence set_playhead save_project template_target insert_template stash_template apply_to_selection apply_motion";
+  const contract = "ping project_info import_files create_sequence place_clips timeline_info set_color set_transform set_blend add_transitions add_effect list_effects dump_effect_params set_volume mute_track trim move remove split add_markers clear_markers export_frame export_sequence set_playhead save_project template_target insert_template stash_template apply_to_selection apply_motion apply_fx";
   for (const name of contract.split(" ")) assert.equal(typeof api.commands[name], "function", name);
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "manifest.json"), "utf8"));
   assert.deepEqual([manifest.manifestVersion, manifest.host.minVersion, manifest.version], [5, "25.6.0", api.VERSION]);

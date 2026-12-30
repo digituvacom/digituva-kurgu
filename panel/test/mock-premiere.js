@@ -75,6 +75,8 @@ function createPremiere(options = {}) {
           if (args.length < spec.min || args.length > spec.max) throw new Error(`${name}: ${args.length} arguments, expected ${spec.min}-${spec.max}`);
           args.forEach((arg, i) => checkArg(name, spec.params[i], arg));
           if (/^create.*Action$/.test(key) && !lockDepth) throw new Error(`${name} outside lockedAccess`);
+          // Premiere 26.3-27.0: the native half of an object is gone and the constructor throws.
+          if (opt.lose && /^create(.*Action|Keyframe)$/.test(key) && opt.lose(name)) throw new Error("The script object is no longer valid.");
           if (!spec.async) return value.apply(target, args);
           return new Promise((resolve, reject) => { try { resolve(value.apply(target, args)); } catch (e) { reject(e); } });
         });
@@ -422,7 +424,7 @@ function createPremiere(options = {}) {
       },
     }),
     TransitionFactory: statics("TransitionFactoryStatic", {
-      getVideoTransitionMatchNames: () => ["AE.ADBE Additive Dissolve", "AE.ADBE Cross Dissolve New", "ADBE Film Dissolve", "ADBE Dip To Black", "ADBE Dip To White", "AE.ADBE Morph Cut"],
+      getVideoTransitionMatchNames: () => ["AE.ADBE Additive Dissolve", "AE.ADBE Cross Dissolve New", "ADBE Film Dissolve", "ADBE Dip To Black", "ADBE Dip To White", "AE.ADBE Morph Cut", "AE.AE_Impact_Glitch"],
       createVideoTransition: (matchName) => { const x = wrap("VideoTransition", {}); raw(x).matchName = matchName; return x; },
     }),
     AddTransitionOptions: statics("AddTransitionOptionsStatic", {}, () => {
@@ -432,8 +434,8 @@ function createPremiere(options = {}) {
       return api;
     }),
     VideoFilterFactory: statics("VideoFilterFactoryStatic", {
-      getMatchNames: () => ["AE.ADBE Lumetri", "PR.ADBE Gamma Correction"],
-      createComponent: (n) => filter("VideoFilterComponent", n === "AE.ADBE Lumetri" ? lumetri() : component(n, "Gamma", [param("Gamma", 10), param("Same", 1), param("Same", 2)])),
+      getMatchNames: () => ["AE.ADBE Lumetri", "PR.ADBE Gamma Correction", ...Object.keys(EFFECTS)].filter((n) => !(opt.withoutEffects || []).includes(n)),
+      createComponent: (n) => filter("VideoFilterComponent", n === "AE.ADBE Lumetri" ? lumetri() : EFFECTS[n] ? component(n, n, EFFECTS[n].map(([name, value]) => (Array.isArray(value) ? param((opt.rename || {})[name] || name, point(...value), "point") : param((opt.rename || {})[name] || name, value)))) : component(n, "Gamma", [param("Gamma", 10), param("Same", 1), param("Same", 2)])),
     }),
     AudioFilterFactory: statics("AudioFilterFactoryStatic", { getDisplayNames: () => ["DeNoise"], createComponentByDisplayName: (n) => filter("AudioFilterComponent", component("denoise", n, [param("Amount", 0.5)])) }),
     Markers: statics("MarkersStatic", { getMarkers: (s) => owners.get(s).markersApi }),
@@ -456,6 +458,18 @@ function createPremiere(options = {}) {
   };
 }
 
+// Parameters in Effect Controls order (English), first ones only where the rest is never touched.
+const EFFECTS = {
+  "AE.ADBE Gaussian Blur 2": [["Blurriness", 0], ["Blur Dimensions", 0], ["Repeat Edge Pixels", false]], "AE.ADBE Motion Blur": [["Direction", 0], ["Blur Length", 0]],
+  "AE.ADBE Tint": [["Map Black To", 0], ["Map White To", 0], ["Amount to Tint", 100]], "AE.ADBE Noise2": [["Amount of Noise", 0], ["Use Color Noise", true], ["Clip Result Values", true]],
+  "AE.ADBE Posterize Time": [["Frame Rate", 24]], "AE.ADBE Lens Flare": [["Flare Center", [0.4, 0.3]], ["Flare Brightness", 100], ["Lens Type", 0], ["Blend With Original", 0]], "AE.ADBE Black & White": [], "AE.ADBE Invert": [["Channel", 0], ["Blend With Original", 0]],
+  "AE.ADBE Posterize": [["Level", 7]], "AE.ADBE AECrop": [["Left", 0], ["Top", 0], ["Right", 0], ["Bottom", 0], ["Zoom", false], ["Edge Feather", 0]], "AE.ADBE Unsharp Mask": [["Amount", 50], ["Radius", 1], ["Threshold", 0]],
+  "AE.ADBE Mosaic": [["Horizontal Blocks", 10], ["Vertical Blocks", 10], ["Sharp Colors", false]], "AE.ADBE Wave Warp": [["Wave Type", 0], ["Wave Height", 10], ["Wave Width", 40], ["Direction", 90], ["Wave Speed", 1]], "AE.ADBE Twirl": [["Angle", 0], ["Twirl Radius", 30], ["Twirl Center", [0.5, 0.5]]],
+  "AE.ADBE Replicate": [["Count", 2]], "AE.ADBE Find Edges": [["Invert", false], ["Blend With Original", 0]], "AE.ADBE Horizontal Flip": [],
+  "AE.ADBE Vertical Flip": [],
+  "AE.Impact_Directional_Blur_FX": [["Error occurred", false], ["", false], ["Angle", 0], ["Amount", 35]], "AE.Impact_Flare_FX": [...Array.from({ length: 10 }, (_, i) => [`p${i}`, 0]), ["Position", [0.3, 0.3]]], "AE.Impact_Volumetric_Rays_FX": [["Error occurred", false], ["", false], ["Intensity", 60]],
+  ...Object.fromEntries(["Light_Leaks", "Wonder_Glow", "Glint", "Edge_Glow", "Bokeh_Blur", "Radial_Blur", "Gradient_Tint", "RGB_Split", "Camera_Shake", "Vignette", "Echo_Glow"].map((n) => [`AE.Impact_${n}_FX`, []])),
+};
 const LUMETRI_EN = ["Basic Correction", "Input LUT", "Temperature", "Tint", "Saturation", "Exposure", "Contrast", "Highlights", "Shadows", "Whites", "Blacks",
   "Creative", "Look", "Intensity", "Faded Film", "Sharpen", "Vibrance", "Saturation", "Tint Balance", "Curves", "HDR White", "HSL Secondary", "Temperature", "Tint", "Contrast", "Sharpen", "Saturation"];
 

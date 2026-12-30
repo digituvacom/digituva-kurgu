@@ -3,9 +3,11 @@ import { createCanvas } from '@napi-rs/canvas';
 import { clamp, css, ease, mix, rng } from './lib/util.mjs';
 import { findFont } from './lib/fonts.mjs';
 import { face, fit } from './lib/type.mjs';
-import { STYLES } from './lib/styles.mjs';
+import { STYLES as BASE } from './lib/styles.mjs';
+import { MORE } from './lib/styles2.mjs';
 import { bleed, openEncoder } from './lib/encode.mjs';
 
+const STYLES = [...BASE, ...MORE];
 const byId = new Map(STYLES.map(s => [s.id, s]));
 const DEFAULTS = { color: '#FFFDF8', accent: '#E8C88F', size: 1, position: 'center', duration: 5 };
 
